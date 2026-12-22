@@ -50,7 +50,7 @@ def crossing(rng, mmsi: int, t0: dt.datetime, vessel_type: int, length: int) -> 
 
 def day_rows(day: dt.date, rng) -> list[str]:
     rows = []
-    for k in range(int(rng.poisson(7))):
+    for _ in range(7):
         start = dt.datetime.combine(day, dt.time()) + dt.timedelta(minutes=int(rng.integers(0, 1440)))
         vessel_type = int(rng.choice([70, 71, 79, 80, 52]))
         length = int(rng.choice([120, 200, 300])) if vessel_type != 52 else 30

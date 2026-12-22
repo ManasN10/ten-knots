@@ -11,7 +11,7 @@ START ?= 2025-10-01
 END ?= 2025-11-08
 ZONES ?= CHES
 
-.PHONY: setup test lint load crossings estimate charts site
+.PHONY: setup test lint load crossings estimate charts site sample
 
 setup:
 	$(PY) -m venv $(VENV)
@@ -33,10 +33,25 @@ crossings:
 	$(BIN)/python -m tenknots.crossings --start $(START) --end $(END) --zones $(ZONES)
 
 estimate:
-	$(BIN)/python -m tenknots.inference
+	$(BIN)/python -m tenknots.estimate
 
 charts:
 	$(BIN)/python -m tenknots.charts
 
 site:
 	$(BIN)/python -m tenknots.site
+
+# The whole path on a small made-up season: no downloads. Used by CI.
+SAMPLE := data_sample
+sample:
+	rm -rf $(SAMPLE)
+	$(BIN)/python -m tenknots.sample --out $(SAMPLE)/src
+	$(BIN)/python -m tenknots.load --start 2025-10-01 --end 2025-11-08 --data $(SAMPLE) \
+		--base-url file://$(abspath $(SAMPLE)/src) --min-bytes 1000
+	$(BIN)/python -m tenknots.load --start 2025-10-01 --end 2025-11-08 --data $(SAMPLE) --check
+	$(BIN)/python -m tenknots.crossings --start 2025-10-01 --end 2025-11-08 --data $(SAMPLE) --include-rule-on
+	$(BIN)/python -m tenknots.crossings --start 2025-10-01 --end 2025-11-08 --data $(SAMPLE) --include-rule-on \
+		--variant wide_gap
+	$(BIN)/python -m tenknots.estimate --data $(SAMPLE)
+	$(BIN)/python -c "import json; e = {r['name']: r for r in json.load(open('$(SAMPLE)/gold/effects.json'))['effects']}; \
+		m = e['main']; assert m['low'] < 30 < m['high'], m; print('sample: planted 30, found', round(m['effect'], 1))"

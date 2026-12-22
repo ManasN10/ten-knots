@@ -102,20 +102,45 @@ def bronze_paths(data: Path, start: dt.date, end: dt.date) -> list[str]:
     return [str(p) for p in paths if p.exists()]
 
 
-def run_sql(spark) -> None:
-    for q in SQL.read_text().split(";"):
+# Secondary results that change only band edges and minimum miles. The SQL stays in one file; these
+# swap its constants at run time, and each swap must match exactly once.
+VARIANTS = {
+    "main": {},
+    "wide_gap": {
+        "WHEN nm >= 5 AND nm < 18 THEN 'inside'": "WHEN nm >= 5 AND nm < 15 THEN 'inside'",
+        "WHEN nm >= 22 AND nm <= 35 THEN 'outside'": "WHEN nm >= 25 AND nm <= 35 THEN 'outside'",
+        "WHERE in_nm >= 8 AND out_nm >= 8": "WHERE in_nm >= 6 AND out_nm >= 6",
+    },
+}
+
+
+def sql_text(variant: str = "main") -> str:
+    text = SQL.read_text()
+    for old, new in VARIANTS[variant].items():
+        if text.count(old) != 1:
+            raise ValueError(f"variant {variant}: expected one match for {old!r}, found {text.count(old)}")
+        text = text.replace(old, new)
+    return text
+
+
+def silver_dir(data: Path, variant: str = "main") -> Path:
+    return data / ("silver" if variant == "main" else f"silver_{variant}")
+
+
+def run_sql(spark, variant: str = "main") -> None:
+    for q in sql_text(variant).split(";"):
         if re.sub(r"--.*", "", q).strip():
             spark.sql(q)
 
 
-def build(spark, data: Path, start: dt.date, end: dt.date, zones: list[str], include_rule_on: bool):
+def build(spark, data: Path, start: dt.date, end: dt.date, zones: list[str], include_rule_on: bool, variant="main"):
     """Register the views and return the three output DataFrames."""
     paths = bronze_paths(data, start, end)
     if not paths:
         raise SystemExit(f"no bronze files for {start}..{end} in {data / 'bronze'}")
     spark.read.parquet(*paths).select(*PING_COLS).createOrReplaceTempView("pings")
     zone_table(spark, zones).createOrReplaceTempView("dim_zone")
-    run_sql(spark)
+    run_sql(spark, variant)
     # Every output reads int_crossings; compute it once
     spark.catalog.clearCache()
     spark.sql("CACHE TABLE int_crossings")
@@ -157,6 +182,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--zones", default="CHES", help="comma-separated zone ids")
     p.add_argument("--data", type=Path, default=ROOT / "data")
     p.add_argument("--include-rule-on", action="store_true")
+    p.add_argument("--variant", choices=sorted(VARIANTS), default="main", help="band edges for a secondary result")
     a = p.parse_args(argv)
 
     if a.include_rule_on:
@@ -171,8 +197,8 @@ def main(argv: list[str] | None = None) -> int:
 
     zones = [z.strip() for z in a.zones.split(",") if z.strip()]
     spark = spark_session()
-    fct, histogram, profile = build(spark, a.data, a.start, a.end, zones, a.include_rule_on)
-    silver = a.data / "silver"
+    fct, histogram, profile = build(spark, a.data, a.start, a.end, zones, a.include_rule_on, a.variant)
+    silver = silver_dir(a.data, a.variant)
     for name, df in [("fct_zone_crossing", fct), ("speed_histogram", histogram), ("speed_profile", profile)]:
         df.write.mode("overwrite").partitionBy("zone_id").parquet(str(silver / name))
     n = spark.read.parquet(str(silver / "fct_zone_crossing")).where(f"zone_id IN ({', '.join(map(repr, zones))})")

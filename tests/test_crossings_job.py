@@ -120,3 +120,10 @@ def test_written_times_are_marked_utc(spark, tmp_path):
     fct.write.parquet(str(tmp_path / "out"))
     schema = pq.read_schema(next((tmp_path / "out").glob("*.parquet")))
     assert str(schema.field("started_at").type) == "timestamp[us, tz=UTC]"
+
+
+def test_wide_gap_variant_swaps_band_edges_only():
+    main, wide = crossings.sql_text("main"), crossings.sql_text("wide_gap")
+    assert "nm < 15 THEN 'inside'" in wide and "nm >= 25 AND nm <= 35" in wide and "in_nm >= 6" in wide
+    assert len(main.splitlines()) == len(wide.splitlines())
+    assert sum(a != b for a, b in zip(main.splitlines(), wide.splitlines())) == 3

@@ -7,3 +7,4 @@ __pycache__/
 spark-warehouse/
 infra/.terraform/
 *.tfstate*
+data_sample/
