@@ -11,7 +11,7 @@ START ?= 2025-10-01
 END ?= 2025-11-08
 ZONES ?= CHES
 
-.PHONY: setup test lint load crossings estimate charts site sample readme package infra-check destroy
+.PHONY: setup test lint load crossings estimate charts site sample readme package infra-check destroy bench bench-run bench-engines season engine-match
 
 setup:
 	$(PY) -m venv $(VENV)
@@ -68,3 +68,21 @@ infra-check: package
 
 destroy:
 	cd infra && terraform destroy
+
+# Storage benchmark (piece 3). `make bench` rebuilds the table and chart from the saved event logs only.
+bench:
+	$(VENV)/bin/python -m bench.parse
+
+bench-run:
+	$(VENV)/bin/python -m bench.layouts --start 2026-01-01 --end 2026-01-30
+	$(VENV)/bin/python -m bench.run --start 2026-01-01 --end 2026-01-30
+
+bench-engines:
+	$(VENV)/bin/python -m bench.engines --days 1,5,30
+
+season:
+	$(VENV)/bin/python -m tenknots.season
+	$(VENV)/bin/python -m tenknots.season --report
+
+engine-match:
+	$(VENV)/bin/python -m tenknots.engine_match

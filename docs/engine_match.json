@@ -1,0 +1,49 @@
+{
+  "zones": [
+    "CHES"
+  ],
+  "start": "2025-10-01",
+  "end": "2025-11-08",
+  "bronze_files": 40,
+  "design_commit": "b7a48a61d96155541a6fbd2125c93a8e3cf74d09",
+  "spark_seconds": 339.1,
+  "duckdb_seconds": 16.2,
+  "tolerance": 5e-07,
+  "match": true,
+  "tables": [
+    {
+      "table": "fct_zone_crossing",
+      "spark_rows": 1435,
+      "duck_rows": 1435,
+      "only_spark": 0,
+      "only_duck": 0,
+      "columns": 20,
+      "columns_differing": {},
+      "max_abs_diff": 6.252776074688882e-13,
+      "match": true
+    },
+    {
+      "table": "speed_histogram",
+      "spark_rows": 2256,
+      "duck_rows": 2256,
+      "only_spark": 0,
+      "only_duck": 0,
+      "columns": 7,
+      "columns_differing": {},
+      "max_abs_diff": 2.8421709430404007e-13,
+      "match": true
+    },
+    {
+      "table": "speed_profile",
+      "spark_rows": 535,
+      "duck_rows": 535,
+      "only_spark": 0,
+      "only_duck": 0,
+      "columns": 7,
+      "columns_differing": {},
+      "max_abs_diff": 4.547473508864641e-13,
+      "match": true
+    }
+  ],
+  "run_at": "2026-12-22T16:48:20+00:00"
+}

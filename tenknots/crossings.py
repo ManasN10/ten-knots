@@ -139,7 +139,7 @@ def run_sql(spark, variant: str = "main") -> None:
 
 def build(
     spark, data: Path, start: dt.date, end: dt.date, zones: list[str], include_rule_on: bool, variant="main",
-    paths: list[str] | None = None,
+    paths: list[str] | None = None, cache: bool = True,
 ):  # fmt: skip
     """Register the views and return the three output DataFrames. `paths` overrides the local bronze files."""
     paths = paths if paths is not None else bronze_paths(data, start, end)
@@ -149,8 +149,9 @@ def build(
     zone_table(spark, zones).createOrReplaceTempView("dim_zone")
     run_sql(spark, variant)
     # Every output reads int_crossings; compute it once
-    spark.catalog.clearCache()
-    spark.sql("CACHE TABLE int_crossings")
+    if cache:
+        spark.catalog.clearCache()
+        spark.sql("CACHE TABLE int_crossings")
 
     seal = "" if include_rule_on else "AND NOT rule_on"
     fct = spark.sql(f"""
@@ -158,7 +159,8 @@ def build(
         FROM fct_zone_crossing
         WHERE local_date BETWEEN DATE'{start}' AND DATE'{end}' {seal}""")
     fct.createOrReplaceTempView("kept_crossings")
-    spark.sql("CACHE TABLE kept_crossings")
+    if cache:
+        spark.sql("CACHE TABLE kept_crossings")
 
     # Ping steps of kept crossings only, counted the same way as fct_zone_crossing
     spark.sql("""
@@ -190,6 +192,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--data", type=Path, default=ROOT / "data")
     p.add_argument("--include-rule-on", action="store_true")
     p.add_argument("--variant", choices=sorted(VARIANTS), default="main", help="band edges for a secondary result")
+    p.add_argument("--out", type=Path, help="output folder (default data/silver, or data/silver_<variant>)")
     a = p.parse_args(argv)
 
     if a.include_rule_on:
@@ -207,7 +210,7 @@ def main(argv: list[str] | None = None) -> int:
     zones = [z.strip() for z in a.zones.split(",") if z.strip()]
     spark = spark_session()
     fct, histogram, profile = build(spark, a.data, a.start, a.end, zones, a.include_rule_on, a.variant)
-    silver = silver_dir(a.data, a.variant)
+    silver = a.out or silver_dir(a.data, a.variant)
     for name, df in [("fct_zone_crossing", fct), ("speed_histogram", histogram), ("speed_profile", profile)]:
         df.write.mode("overwrite").partitionBy("zone_id").parquet(str(silver / name))
     n = spark.read.parquet(str(silver / "fct_zone_crossing")).where(f"zone_id IN ({', '.join(map(repr, zones))})")
