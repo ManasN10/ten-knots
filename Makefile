@@ -50,7 +50,7 @@ sample:
 	rm -rf $(SAMPLE)
 	$(BIN)/python -m tenknots.sample --out $(SAMPLE)/src
 	$(BIN)/python -m tenknots.load --start 2025-10-01 --end 2025-11-08 --data $(SAMPLE) \
-		--base-url file://$(abspath $(SAMPLE)/src) --min-bytes 1000
+		--base-url file://$(abspath $(SAMPLE)/src) --min-bytes 1000 --min-free-gb 0
 	$(BIN)/python -m tenknots.load --start 2025-10-01 --end 2025-11-08 --data $(SAMPLE) --check
 	$(BIN)/python -m tenknots.crossings --start 2025-10-01 --end 2025-11-08 --data $(SAMPLE) --include-rule-on
 	$(BIN)/python -m tenknots.crossings --start 2025-10-01 --end 2025-11-08 --data $(SAMPLE) --include-rule-on \

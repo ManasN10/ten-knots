@@ -39,7 +39,7 @@ def src(tmp_path):
 
 
 def run(src, data, day=DAY):
-    return load.run(day, day, data, base=src.as_uri(), min_bytes=10)
+    return load.run(day, day, data, base=src.as_uri(), min_bytes=10, min_free_gb=0)
 
 
 def test_loads_region_with_utc_times(src, tmp_path):
@@ -81,7 +81,7 @@ def test_truncated_file_is_rejected(src, tmp_path):
 
 def test_small_file_is_rejected(src, tmp_path):
     data = tmp_path / "data"
-    assert load.run(DAY, DAY, data, base=src.as_uri(), min_bytes=10_000) == 1
+    assert load.run(DAY, DAY, data, base=src.as_uri(), min_bytes=10_000, min_free_gb=0) == 1
     assert "minimum" in load.read_manifest(data)[DAY.isoformat()]["status"]
 
 
@@ -95,7 +95,7 @@ def test_national_copy_has_h3(tmp_path):
     root, day = tmp_path / "src", dt.date(2026, 1, 5)
     write_day(root, day, [r.replace("2025-10-01", "2026-01-05") for r in ROWS])
     data = tmp_path / "data"
-    assert load.run(day, day, data, base=root.as_uri(), min_bytes=10) == 0
+    assert load.run(day, day, data, base=root.as_uri(), min_bytes=10, min_free_gb=0) == 0
     t = pq.read_table(load.national_path(data, day))
     assert t.num_rows == 5 and t.column("h3_5").null_count == 0
     import h3
@@ -109,3 +109,8 @@ def test_check_reports_missing_and_odd_sizes(src, tmp_path, capsys):
     assert load.check(DAY, DAY, data) == 0
     assert load.check(DAY, dt.date(2025, 10, 2), data) == 1
     assert "missing 2025-10-02" in capsys.readouterr().out
+
+
+def test_pauses_when_disk_is_low(src, tmp_path):
+    assert load.run(DAY, DAY, tmp_path / "data", base=src.as_uri(), min_bytes=10, min_free_gb=1e9) == 2
+    assert not load.regional_path(tmp_path / "data", DAY).exists()

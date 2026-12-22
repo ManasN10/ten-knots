@@ -250,15 +250,18 @@ def free_gb(path: Path) -> float:
     return shutil.disk_usage(path).free / 1e9
 
 
-def run(start: dt.date, end: dt.date, data: Path, base: str = BASE_URL, min_bytes: int = MIN_BYTES) -> int:
+def run(
+    start: dt.date, end: dt.date, data: Path, base: str = BASE_URL, min_bytes: int = MIN_BYTES,
+    min_free_gb: float = MIN_FREE_GB,
+) -> int:  # fmt: skip
     data.mkdir(parents=True, exist_ok=True)
     manifest = read_manifest(data)
     failed = 0
     for day in dates(start, end):
         if is_done(data, day, manifest):
             continue
-        if free_gb(data) < MIN_FREE_GB:
-            log(f"PAUSED: under {MIN_FREE_GB} GB free. Free space, then run again to continue.")
+        if free_gb(data) < min_free_gb:
+            log(f"PAUSED: under {min_free_gb} GB free. Free space, then run again to continue.")
             return 2
         t0 = time.time()
         row = load_day(day, data, base, min_bytes, manifest)
@@ -298,6 +301,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--data", type=Path, default=Path("data"))
     p.add_argument("--base-url", default=BASE_URL)
     p.add_argument("--min-bytes", type=int, default=MIN_BYTES)
+    p.add_argument("--min-free-gb", type=float, default=MIN_FREE_GB, help="pause below this much free disk")
     p.add_argument("--dry-run", action="store_true", help="list what would be downloaded")
     p.add_argument("--check", action="store_true", help="compare the manifest with the expected dates")
     a = p.parse_args(argv)
@@ -310,7 +314,7 @@ def main(argv: list[str] | None = None) -> int:
             print(url_for(d, a.base_url), "(+ national)" if is_national(d) else "")
         print(f"{len(todo)} to download")
         return 0
-    return run(a.start, a.end, a.data, a.base_url, a.min_bytes)
+    return run(a.start, a.end, a.data, a.base_url, a.min_bytes, a.min_free_gb)
 
 
 if __name__ == "__main__":
