@@ -294,6 +294,41 @@ def check(start: dt.date, end: dt.date, data: Path) -> int:
     return 1 if missing or odd else 0
 
 
+def report(start: dt.date, end: dt.date, data: Path, out: Path) -> None:
+    """Write a short markdown summary of what was loaded: rows read and kept, size, gaps, national copies."""
+    manifest = read_manifest(data)
+    expected = dates(start, end)
+    ok = [manifest[d.isoformat()] for d in expected if is_done(data, d, manifest)]
+    gaps = [d for d in expected if not is_done(data, d, manifest)]
+    on, off = dt.date(2025, 11, 1), dt.date(2026, 5, 1)
+    near = [d for d in gaps if min(abs((d - on).days), abs((d - off).days)) <= 5]
+    disk = sum(f.stat().st_size for f in (data / "bronze").rglob("*.parquet"))
+    nat = sorted((data / "bronze_national").glob("date=*/part-0.parquet"))
+    nat_rows = nat_h3 = 0
+    if nat:
+        names = ", ".join(f"'{f.as_posix()}'" for f in nat)
+        nat_rows, nat_h3 = duckdb.execute(f"SELECT count(*), count(h3_5) FROM read_parquet([{names}])").fetchall()[0]
+    lines = [
+        f"# Season data, {start} to {end}",
+        "",
+        f"Written by `python -m tenknots.load --start {start} --end {end} --report`.",
+        "",
+        "| | |",
+        "|---|---|",
+        f"| Daily files loaded | {len(ok)} of {len(expected)} |",
+        f"| Positions read | {sum(int(r['rows_total']) for r in ok):,} |",
+        f"| Positions kept (East Coast region) | {sum(int(r['rows_region']) for r in ok):,} |",
+        f"| Downloaded | {sum(int(r['bytes']) for r in ok) / 1e9:.1f} GB compressed CSV |",
+        f"| Regional Parquet on disk | {disk / 1e9:.1f} GB |",
+        f"| National copies ({NATIONAL[0]} to {NATIONAL[1]}) | {len(nat)} days, {nat_rows:,} rows, "
+        f"{nat_h3:,} with an H3 cell |",
+        f"| Missing days | {', '.join(map(str, gaps)) or 'none'} |",
+        f"| Missing within 5 days of a switch | {', '.join(map(str, near)) or 'none'} |",
+        "",
+    ]
+    out.write_text("\n".join(lines))
+
+
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--start", type=dt.date.fromisoformat, required=True)
@@ -304,7 +339,11 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--min-free-gb", type=float, default=MIN_FREE_GB, help="pause below this much free disk")
     p.add_argument("--dry-run", action="store_true", help="list what would be downloaded")
     p.add_argument("--check", action="store_true", help="compare the manifest with the expected dates")
+    p.add_argument("--report", type=Path, nargs="?", const=Path("docs/season_data.md"), help="write a summary")
     a = p.parse_args(argv)
+    if a.report:
+        report(a.start, a.end, a.data, a.report)
+        return 0
     if a.check:
         return check(a.start, a.end, a.data)
     if a.dry_run:
