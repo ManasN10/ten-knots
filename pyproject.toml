@@ -1,0 +1,45 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tenknots"
+version = "0.1.0"
+description = "How many minutes does the 10-knot right whale rule add to a ship's trip?"
+requires-python = ">=3.12,<3.14"
+license = { text = "MIT" }
+authors = [{ name = "Manas Niranjan" }]
+dependencies = [
+  "duckdb>=2,<3",
+  "pyspark==4.1.*",
+  "pandas>=2.2,<3",
+  "numpy>=2,<3",
+  "pyarrow>=18",
+  "h3>=4,<5",
+  "matplotlib>=3.9,<4",
+  "zstandard>=0.23",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8,<9", "ruff>=0.8", "sqlfluff>=3,<4"]
+
+[tool.setuptools]
+packages = ["tenknots"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.sqlfluff.core]
+dialect = "sparksql"
+max_line_length = 120
+# sql/crossings.sql is supplied and tested and keeps its hand alignment, so layout rules are off.
+# AM04 (SELECT *), AM05 (bare JOIN), AL01 (alias without AS) and RF04 (column named like a keyword)
+# flag deliberate style in that file.
+exclude_rules = "layout,AM04,AM05,AL01,RF04"
