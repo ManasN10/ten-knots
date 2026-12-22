@@ -10,7 +10,7 @@ FROM (
   FROM pings
   WHERE sog IS NOT NULL AND sog < 60 AND length >= 20
 )
-WHERE rn >= 1;
+WHERE rn = 1;
 
 -- 2. Distance from the entrance, and which side of the COLREGS line
 CREATE OR REPLACE TEMP VIEW int_zone_pings AS
