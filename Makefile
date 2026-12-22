@@ -11,7 +11,7 @@ START ?= 2025-10-01
 END ?= 2025-11-08
 ZONES ?= CHES
 
-.PHONY: setup test lint load crossings estimate charts site sample
+.PHONY: setup test lint load crossings estimate charts site sample readme
 
 setup:
 	$(PY) -m venv $(VENV)
@@ -40,6 +40,9 @@ charts:
 
 site:
 	$(BIN)/python -m tenknots.site
+
+readme:
+	$(BIN)/python -m tenknots.readme
 
 # The whole path on a small made-up season: no downloads. Used by CI.
 SAMPLE := data_sample
