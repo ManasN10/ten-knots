@@ -29,10 +29,10 @@ def month_range(m: str) -> tuple[dt.date, dt.date]:
     return first, nxt - dt.timedelta(days=1)
 
 
-def run(months: list[str]) -> None:
+def run(months: list[str], force: bool = False) -> None:
     for m in months:
         dest = OUT / m
-        if (dest / "fct_zone_crossing" / "_SUCCESS").exists():
+        if not force and (dest / "fct_zone_crossing" / "_SUCCESS").exists():
             print(f"{m} already done", flush=True)
             continue
         start, end = month_range(m)
@@ -77,11 +77,12 @@ def main(argv=None) -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--months", default=",".join(MONTHS))
     p.add_argument("--report", action="store_true")
+    p.add_argument("--force", action="store_true", help="rebuild months that already exist (new days loaded)")
     a = p.parse_args(argv)
     if a.report:
         report()
     else:
-        run(a.months.split(","))
+        run(a.months.split(","), a.force)
     return 0
 
 

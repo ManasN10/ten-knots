@@ -114,3 +114,13 @@ def test_check_reports_missing_and_odd_sizes(src, tmp_path, capsys):
 def test_pauses_when_disk_is_low(src, tmp_path):
     assert load.run(DAY, DAY, tmp_path / "data", base=src.as_uri(), min_bytes=10, min_free_gb=1e9) == 2
     assert not load.regional_path(tmp_path / "data", DAY).exists()
+
+
+def test_manifest_update_keeps_rows_written_by_another_load(tmp_path):
+    from tenknots.load import read_manifest, update_manifest
+
+    stale = read_manifest(tmp_path)  # this load read the manifest before the other one finished
+    update_manifest(tmp_path, {"date": "2026-01-02", "status": "ok"})  # the other load
+    update_manifest(tmp_path, {"date": "2026-01-01", "status": "ok"}, stale)
+    assert sorted(read_manifest(tmp_path)) == ["2026-01-01", "2026-01-02"]
+    assert sorted(stale) == ["2026-01-01", "2026-01-02"]

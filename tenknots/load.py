@@ -95,6 +95,21 @@ def write_manifest(data: Path, rows: dict[str, dict]) -> None:
     os.replace(tmp, path)
 
 
+def update_manifest(data: Path, row: dict, manifest: dict[str, dict] | None = None) -> None:
+    """Set one day's row. Locks the file and re-reads it first, so loads running side by side (the weekly
+    DAG runs two) never drop each other's rows."""
+    import fcntl
+
+    data.mkdir(parents=True, exist_ok=True)
+    with open(data / "manifest.lock", "w") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        current = read_manifest(data)
+        current[row["date"]] = row
+        write_manifest(data, current)
+    if manifest is not None:
+        manifest.update(current)
+
+
 def is_done(data: Path, day: dt.date, manifest: dict[str, dict]) -> bool:
     row = manifest.get(day.isoformat())
     if not row or row["status"] != "ok" or not regional_path(data, day).exists():
@@ -241,8 +256,7 @@ def load_day(day: dt.date, data: Path, base: str, min_bytes: int, manifest: dict
     except duckdb.Error as e:
         row["status"] = f"error: unreadable file: {str(e).splitlines()[0][:200]}"
         raw.unlink(missing_ok=True)
-    manifest[day.isoformat()] = row
-    write_manifest(data, manifest)
+    update_manifest(data, row, manifest)
     return row
 
 
