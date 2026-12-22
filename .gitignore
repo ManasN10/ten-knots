@@ -1,0 +1,9 @@
+data/
+.venv/
+__pycache__/
+*.parquet
+*.zst
+.env
+spark-warehouse/
+infra/.terraform/
+*.tfstate*
