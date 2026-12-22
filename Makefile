@@ -11,7 +11,7 @@ START ?= 2025-10-01
 END ?= 2025-11-08
 ZONES ?= CHES
 
-.PHONY: setup test lint load crossings estimate charts site sample readme package infra-check destroy bench bench-run bench-engines season engine-match
+.PHONY: setup test lint load crossings estimate charts site sample readme package infra-check destroy bench bench-run bench-engines season engine-match dbt dbt-docs
 
 setup:
 	$(PY) -m venv $(VENV)
@@ -58,6 +58,7 @@ sample:
 	$(BIN)/python -m tenknots.estimate --data $(SAMPLE)
 	$(BIN)/python -c "import json; e = {r['name']: r for r in json.load(open('$(SAMPLE)/gold/effects.json'))['effects']}; \
 		m = e['main']; assert m['low'] < 30 < m['high'], m; print('sample: planted 30, found', round(m['effect'], 1))"
+	TENKNOTS_DATA=$(SAMPLE) $(BIN)/dbt build --project-dir dbt --profiles-dir dbt
 
 # Cloud (piece 3). Nothing here creates resources: `terraform apply` is run by hand after approval.
 package:
@@ -86,3 +87,10 @@ season:
 
 engine-match:
 	$(VENV)/bin/python -m tenknots.engine_match
+
+# Warehouse (piece 4). dbt reads Spark's output in data/ and never recomputes crossings.
+dbt:
+	TENKNOTS_DATA=data $(BIN)/dbt build --project-dir dbt --profiles-dir dbt
+
+dbt-docs:
+	TENKNOTS_DATA=data $(BIN)/dbt docs generate --project-dir dbt --profiles-dir dbt --static

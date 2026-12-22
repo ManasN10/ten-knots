@@ -1,0 +1,37 @@
+version: 2
+
+models:
+  - name: stg_zone_crossing
+    description: One crossing, as Spark wrote it, renamed and typed, with ship_group added.
+    columns:
+      - name: crossing_id
+        data_tests: [unique, not_null]
+      - name: zone_id
+        data_tests: [not_null]
+      - name: local_date
+        data_tests: [not_null]
+  - name: stg_slow_zone
+    description: One voluntary slow zone.
+    columns:
+      - name: slow_zone_id
+        data_tests: [unique, not_null]
+      - name: source_url
+        data_tests: [not_null]
+  - name: stg_slow_zone_port
+    description: One slow zone and one port whose outside band it overlaps.
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [slow_zone_id, zone_id]
+    columns:
+      - name: slow_zone_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_slow_zone')
+                field: slow_zone_id
+  - name: stg_waves
+    description: One UTC hour at buoy 44099.
+    columns:
+      - name: hour_utc
+        data_tests: [unique, not_null]

@@ -1,0 +1,248 @@
+version: 2
+
+models:
+  - name: dim_zone
+    description: One port.
+    columns:
+      - name: zone_id
+        data_tests: [unique, not_null]
+
+  - name: dim_date
+    description: One local (Eastern) day, with hours in the day, day of week, and rule on or off.
+    columns:
+      - name: local_date
+        data_tests: [unique, not_null]
+      - name: hours_in_day
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [23, 24, 25]
+              config:
+                quote: false
+
+  - name: dim_vessel
+    description: One ship (MMSI).
+    columns:
+      - name: mmsi
+        data_tests: [unique, not_null]
+
+  - name: fct_zone_crossing
+    description: One crossing of a port's corridor, from the Spark job, with the slow-zone flag added.
+    config:
+      contract:
+        enforced: true
+    columns:
+      - name: crossing_id
+        data_type: varchar
+        constraints: [{type: not_null}]
+        data_tests: [unique, not_null]
+      - name: zone_id
+        data_type: varchar
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_zone')
+                field: zone_id
+      - name: mmsi
+        data_type: bigint
+      - name: crossing_no
+        data_type: bigint
+      - name: ship_group
+        data_type: varchar
+      - name: vessel_type
+        data_type: integer
+      - name: length_m
+        data_type: integer
+      - name: is_inbound
+        data_type: boolean
+      - name: started_at
+        data_type: timestamp with time zone
+      - name: ended_at
+        data_type: timestamp with time zone
+      - name: local_date
+        data_type: date
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: local_date
+      - name: rule_on
+        data_type: boolean
+      - name: near_switch
+        data_type: boolean
+      - name: is_slow_zone_day
+        data_type: boolean
+      - name: stopped_minutes
+        data_type: double
+      - name: in_knots
+        data_type: double
+        data_tests:
+          - value_between: {arguments: {min_value: 1, max_value: 60}}
+      - name: in_knots_by_distance
+        data_type: double
+        data_tests:
+          - value_between: {arguments: {min_value: 1, max_value: 60}}
+      - name: in_minutes_per_20nm
+        data_type: double
+        data_tests:
+          - value_between: {arguments: {min_value: 20, max_value: 600}}
+      - name: in_share_nm_over_10
+        data_type: double
+      - name: out_knots
+        data_type: double
+        data_tests:
+          - value_between: {arguments: {min_value: 1, max_value: 60}}
+      - name: out_knots_by_distance
+        data_type: double
+        data_tests:
+          - value_between: {arguments: {min_value: 1, max_value: 60}}
+      - name: out_minutes_per_20nm
+        data_type: double
+        data_tests:
+          - value_between: {arguments: {min_value: 20, max_value: 600}}
+
+  - name: fct_daily_gap
+    description: One port, ship group and local day.
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [zone_id, ship_group, local_date]
+
+  - name: mart_speed_share
+    description: One port, ship group and month.
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [zone_id, ship_group, month]
+    columns:
+      - name: share_miles_over_10_knots
+        data_tests:
+          - value_between: {arguments: {min_value: 0, max_value: 1}}
+
+  - name: mart_effect
+    description: One estimate, loaded from effects.csv.
+    config:
+      contract:
+        enforced: true
+    columns:
+      - name: name
+        data_type: varchar
+        constraints: [{type: not_null}]
+        data_tests: [unique, not_null]
+      - name: ship_group
+        data_type: varchar
+      - name: outcome
+        data_type: varchar
+      - name: unit
+        data_type: varchar
+      - name: estimate_window
+        data_type: varchar
+      - name: effect
+        data_type: double
+      - name: low
+        data_type: double
+      - name: high
+        data_type: double
+      - name: cutoff
+        data_type: double
+      - name: days
+        data_type: integer
+      - name: days_on
+        data_type: integer
+      - name: detectable
+        data_type: double
+      - name: sd_day
+        data_type: double
+      - name: sd_noise
+        data_type: double
+      - name: crossings
+        data_type: integer
+      - name: note
+        data_type: varchar
+
+unit_tests:
+  - name: local_day_around_the_november_2_clock_change
+    description: >
+      Clocks went back at 06:00 UTC on November 2, 2025. A crossing belongs to the Eastern day of its midpoint.
+    model: stg_zone_crossing
+    given:
+      - input: ref('base_spark_crossing')
+        rows:
+          # midpoint 03:30 UTC Nov 2 = 23:30 EDT Nov 1
+          - {zone_id: CHES, mmsi: 1, crossing_no: 1, vessel_type: 70, ship_group: cargo, started_at: "2025-11-02 03:00:00+00", ended_at: "2025-11-02 04:00:00+00", local_date: "2025-11-01"}
+          # midpoint 05:30 UTC Nov 2 = 01:30 EDT Nov 2
+          - {zone_id: CHES, mmsi: 2, crossing_no: 1, vessel_type: 70, ship_group: cargo, started_at: "2025-11-02 05:00:00+00", ended_at: "2025-11-02 06:00:00+00", local_date: "2025-11-02"}
+          # midpoint 04:30 UTC Nov 3 = 23:30 EST Nov 2 (an hour earlier than the same UTC time the day before)
+          - {zone_id: CHES, mmsi: 3, crossing_no: 1, vessel_type: 70, ship_group: cargo, started_at: "2025-11-03 04:00:00+00", ended_at: "2025-11-03 05:00:00+00", local_date: "2025-11-02"}
+    expect:
+      rows:
+        - {mmsi: 1, local_date: "2025-11-01"}
+        - {mmsi: 2, local_date: "2025-11-02"}
+        - {mmsi: 3, local_date: "2025-11-02"}
+
+  - name: ship_group_for_each_code_range
+    model: stg_zone_crossing
+    given:
+      - input: ref('base_spark_crossing')
+        rows:
+          - {mmsi: 1, vessel_type: 70}
+          - {mmsi: 2, vessel_type: 79}
+          - {mmsi: 3, vessel_type: 80}
+          - {mmsi: 4, vessel_type: 89}
+          - {mmsi: 5, vessel_type: 31}
+          - {mmsi: 6, vessel_type: 52}
+          - {mmsi: 7, vessel_type: 30}
+          - {mmsi: 8, vessel_type: 60}
+          - {mmsi: 9, vessel_type: 36}
+          - {mmsi: 10, vessel_type: 35}
+          - {mmsi: 11, vessel_type: 55}
+          - {mmsi: 12, vessel_type: 90}
+          - {mmsi: 13, vessel_type: null}
+    expect:
+      rows:
+        - {mmsi: 1, ship_group: cargo}
+        - {mmsi: 2, ship_group: cargo}
+        - {mmsi: 3, ship_group: tanker}
+        - {mmsi: 4, ship_group: tanker}
+        - {mmsi: 5, ship_group: tug}
+        - {mmsi: 6, ship_group: tug}
+        - {mmsi: 7, ship_group: fishing}
+        - {mmsi: 8, ship_group: passenger}
+        - {mmsi: 9, ship_group: pleasure}
+        - {mmsi: 10, ship_group: government}
+        - {mmsi: 11, ship_group: government}
+        - {mmsi: 12, ship_group: other}
+        - {mmsi: 13, ship_group: other}
+
+  - name: slow_zone_day_counts_from_announcement_to_end
+    description: >
+      A zone effective Nov 7 to 22 but announced Nov 9 marks Nov 9 to 22 at an overlapping port, and nothing at
+      a port it doesn't overlap. One with no announcement time counts from its effective date.
+    model: fct_zone_crossing
+    given:
+      - input: ref('stg_zone_crossing')
+        rows:
+          - {crossing_id: a, zone_id: CHES, local_date: "2025-11-08"}
+          - {crossing_id: b, zone_id: CHES, local_date: "2025-11-09"}
+          - {crossing_id: c, zone_id: CHES, local_date: "2025-11-22"}
+          - {crossing_id: d, zone_id: CHES, local_date: "2025-11-23"}
+          - {crossing_id: e, zone_id: NYNJ, local_date: "2025-11-15"}
+          - {crossing_id: f, zone_id: DELB, local_date: "2025-12-01"}
+      - input: ref('stg_slow_zone')
+        rows:
+          - {slow_zone_id: "VB 2025-11-07", counts_from: "2025-11-09", effective_end: "2025-11-22"}
+          - {slow_zone_id: "OC 2025-12-01", counts_from: "2025-12-01", effective_end: "2025-12-16"}
+      - input: ref('stg_slow_zone_port')
+        rows:
+          - {slow_zone_id: "VB 2025-11-07", zone_id: CHES}
+          - {slow_zone_id: "OC 2025-12-01", zone_id: DELB}
+    expect:
+      rows:
+        - {crossing_id: a, is_slow_zone_day: false}
+        - {crossing_id: b, is_slow_zone_day: true}
+        - {crossing_id: c, is_slow_zone_day: true}
+        - {crossing_id: d, is_slow_zone_day: false}
+        - {crossing_id: e, is_slow_zone_day: false}
+        - {crossing_id: f, is_slow_zone_day: true}

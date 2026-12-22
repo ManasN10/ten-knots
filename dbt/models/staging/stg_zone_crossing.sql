@@ -1,0 +1,26 @@
+-- One crossing. Renames and types the Spark output, and adds ship_group from the vessel type code.
+SELECT
+  CAST(zone_id AS VARCHAR) AS zone_id,
+  CAST(mmsi AS BIGINT) AS mmsi,
+  CAST(crossing_no AS BIGINT) AS crossing_no,
+  CAST(zone_id AS VARCHAR) || '-' || CAST(mmsi AS VARCHAR) || '-' || strftime(started_at, '%Y%m%dT%H%M') AS crossing_id,
+  CAST(vessel_type AS INTEGER) AS vessel_type,
+  {{ ship_group('CAST(vessel_type AS INTEGER)') }} AS ship_group,
+  ship_group AS spark_ship_group,
+  CAST(length AS INTEGER) AS length_m,
+  is_inbound,
+  started_at,
+  ended_at,
+  {{ crossing_local_date('started_at', 'ended_at') }} AS local_date,
+  CAST(local_date AS DATE) AS spark_local_date,
+  rule_on,
+  near_switch,
+  CAST(stopped_minutes AS DOUBLE) AS stopped_minutes,
+  in_avg_speed_time AS in_knots,
+  in_avg_speed_dist AS in_knots_by_distance,
+  in_elapsed_minutes_per_20nm AS in_minutes_per_20nm,
+  in_share_nm_over_10,
+  out_avg_speed_time AS out_knots,
+  out_avg_speed_dist AS out_knots_by_distance,
+  out_elapsed_minutes_per_20nm AS out_minutes_per_20nm
+FROM {{ ref('base_spark_crossing') }}

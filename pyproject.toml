@@ -21,7 +21,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = ["pytest>=8,<9", "ruff>=0.8", "sqlfluff>=3,<4", "shapely>=2,<3"]
+dev = ["pytest>=8,<9", "ruff>=0.8", "sqlfluff>=3,<4", "shapely>=2,<3", "dbt-core>=1.10,<2", "dbt-duckdb>=1.10,<2"]
 
 [tool.setuptools]
 packages = ["tenknots"]

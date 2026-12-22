@@ -17,6 +17,26 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[1]
 URL = "https://www.ndbc.noaa.gov/data/historical/stdmet/44099h{year}.txt.gz"
 OUT = ROOT / "data_ref" / "waves_44099.csv"
+HOURLY = ROOT / "data_ref" / "waves_44099_hourly.csv"
+
+
+def readings(path: Path) -> pd.DataFrame:
+    d = pd.read_csv(path, sep=r"\s+", comment="#", header=None, usecols=range(9),
+                    names=["yr", "mo", "dy", "hr", "mn", "wdir", "wspd", "gst", "wvht"])  # fmt: skip
+    d = d[d.wvht < 99].copy()
+    d["utc"] = pd.to_datetime(
+        d[["yr", "mo", "dy", "hr", "mn"]].set_axis(["year", "month", "day", "hour", "minute"], axis=1)
+    )
+    return d
+
+
+def hourly(path: Path) -> pd.DataFrame:
+    """One row per UTC hour: mean significant wave height of that hour's readings (usually two)."""
+    d = readings(path)
+    d["hour_utc"] = d.utc.dt.floor("h")
+    out = d.groupby("hour_utc").wvht.agg(wave_height_m="mean", readings="size").reset_index()
+    out["wave_height_m"] = out.wave_height_m.round(3)
+    return out
 
 
 def daily(path: Path) -> pd.DataFrame:
@@ -35,13 +55,19 @@ def main(argv=None) -> int:
     p.add_argument("--year", type=int, action="append", required=True)
     p.add_argument("--raw", type=Path, default=ROOT / "data" / "ref_dl" / "ndbc")
     a = p.parse_args(argv)
-    frames = []
+    frames, hours = [], []
     for year in a.year:
         raw = a.raw / f"44099h{year}.txt.gz"
         if not raw.exists():
             raw.parent.mkdir(parents=True, exist_ok=True)
             urllib.request.urlretrieve(URL.format(year=year), raw)
         frames.append(daily(raw))
+        hours.append(hourly(raw))
+    h = pd.concat(hours)
+    if HOURLY.exists():
+        old = pd.read_csv(HOURLY, parse_dates=["hour_utc"])
+        h = pd.concat([old[~old.hour_utc.isin(h.hour_utc)], h])
+    h.sort_values("hour_utc").to_csv(HOURLY, index=False, date_format="%Y-%m-%d %H:%M:%S")
     new = pd.concat(frames)
     if OUT.exists():
         old = pd.read_csv(OUT, parse_dates=["local_date"])

@@ -1,0 +1,36 @@
+version: 2
+
+sources:
+  - name: spark
+    description: Output of the Spark crossing job (`tenknots.crossings`). dbt reads it and never recomputes crossings.
+    tables:
+      - name: fct_zone_crossing
+        config:
+          external_location: "read_parquet('{{ env_var('TENKNOTS_CROSSINGS', env_var('TENKNOTS_DATA', 'data') ~ '/silver/fct_zone_crossing/*/*.parquet') }}', hive_partitioning = true)"
+  - name: gold
+    description: Estimates written by `tenknots.estimate`.
+    tables:
+      - name: effects
+        config:
+          external_location: "read_csv('{{ env_var('TENKNOTS_DATA', 'data') }}/gold/effects.csv', header = true)"
+  - name: ref
+    description: Reference tables kept in data_ref/.
+    tables:
+      - name: zones
+        config:
+          external_location: "read_csv('data_ref/zones.csv', header = true)"
+      - name: slow_zones
+        config:
+          external_location: "read_csv('data_ref/slow_zones.csv', header = true)"
+      - name: slow_zone_overlap
+        description: Which slow zones touch which port's outside band (geometry done in tenknots.slow_zones).
+        config:
+          external_location: "read_csv('data_ref/slow_zone_overlap.csv', header = true)"
+      - name: waves_hourly
+        description: NDBC buoy 44099 (Cape Henry), significant wave height per UTC hour.
+        config:
+          external_location: "read_csv('data_ref/waves_44099_hourly.csv', header = true)"
+      - name: slow_zone_calendar
+        description: The Python calendar of slow-zone days, used only to cross-check dbt's own logic.
+        config:
+          external_location: "read_csv('docs/results/slow_zone_calendar.csv', header = true)"

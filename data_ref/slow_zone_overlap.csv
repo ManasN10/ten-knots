@@ -1,0 +1,26 @@
+name,effective_start,zone_id,band_share_covered
+"East of Virginia Beach, VA",2025-11-07,CHES,0.472
+"Northeast of Virginia Beach, VA",2025-11-12,CHES,0.444
+"Northeast of Virginia Beach, VA",2025-11-28,CHES,0.444
+"Northeast of Virginia Beach, VA",2025-12-09,CHES,0.444
+"South of Ocean City, MD",2025-12-18,CHES,0.004
+"Northeast of Virginia Beach, VA",2025-12-21,CHES,0.444
+"Northeast of Virginia Beach, VA",2026-01-05,CHES,0.444
+"Northeast of Virginia Beach #2, VA",2026-01-08,CHES,0.359
+"Northeast of Virginia Beach, VA",2026-01-18,CHES,0.444
+"Cape Hatteras, NC",2026-01-19,CHES,0.693
+"Northeast of Virginia Beach, VA",2026-01-27,CHES,0.444
+"East of Ocean City, MD",2025-10-26,DELB,0.351
+"East of Ocean City, MD",2025-11-05,DELB,0.351
+"East of Ocean City, MD",2025-12-05,DELB,0.243
+"East of Ocean City, MD",2025-12-15,DELB,0.243
+"East of Ocean City #2, MD",2025-12-16,DELB,0.278
+"East of Ocean City, MD",2026-01-03,DELB,0.243
+"East of Ocean City, MD",2026-01-14,DELB,0.243
+"East of Ocean City, MD",2026-02-02,DELB,0.243
+"Southeast of Atlantic City, NJ",2026-02-06,DELB,0.185
+"East of Ocean City, MD",2026-02-17,DELB,0.243
+"Southeast of Atlantic City, NJ",2026-02-17,DELB,0.185
+"East of Ocean City, MD",2026-03-08,DELB,0.717
+"East of Ocean City, MD",2026-03-28,DELB,0.243
+"Southeast of New York, NY",2026-02-19,NYNJ,0.301

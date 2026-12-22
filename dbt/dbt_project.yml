@@ -1,0 +1,22 @@
+name: tenknots
+version: "1.0.0"
+config-version: 2
+profile: tenknots
+
+model-paths: ["models"]
+macro-paths: ["macros"]
+test-paths: ["tests"]
+target-path: "target"
+clean-targets: ["target", "dbt_packages"]
+
+# Paths are relative to the repo root: run dbt from there (`make dbt`).
+vars:
+  season_start: "2025-10-01"
+  season_end: "2026-05-31"
+
+models:
+  tenknots:
+    staging:
+      +materialized: view
+    marts:
+      +materialized: table

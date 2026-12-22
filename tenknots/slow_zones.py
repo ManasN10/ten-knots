@@ -64,6 +64,25 @@ UNCONFIRMED = [
 ]  # fmt: skip
 
 
+OVERLAP = ROOT / "data_ref" / "slow_zone_overlap.csv"
+
+
+def write_overlap(path: Path = OVERLAP) -> pd.DataFrame:
+    """Which slow zones touch which port's outside band, and how much of it. dbt joins dates to this."""
+    rows = []
+    zones = pd.read_csv(zones_check.ZONES).set_index("zone_id")
+    for port in PORTS:
+        band = outside_band(zones.loc[port])
+        for r in pd.read_csv(SLOW).itertuples():
+            share = box(r, zones.loc[port]).intersection(band).area / band.area
+            if share > 0:
+                rows.append({"name": r.name, "effective_start": r.effective_start, "zone_id": port,
+                             "band_share_covered": round(float(share), 3)})  # fmt: skip
+    out = pd.DataFrame(rows)
+    out.to_csv(path, index=False)
+    return out
+
+
 def calendar() -> pd.DataFrame:
     """One row per port and local day: clean, excluded, excluded only from the effective date, or not confirmed."""
     days = pd.date_range(*SEASON).date
@@ -127,5 +146,6 @@ if __name__ == "__main__":
         d = excluded_days("CHES", dt.date(2025, 10, 1), dt.date(2025, 11, 8), how)
         print(how, len(d), list(map(str, d.local_date)), sorted(set(d.slow_zone)))
     cal = write_calendar()
+    write_overlap()
     for (port, status), n in cal.groupby(["zone_id", "status"]).size().items():
         print(port, status, n)

@@ -1,0 +1,10 @@
+tenknots:
+  target: local
+  outputs:
+    local:
+      type: duckdb
+      # data/ for the real run, data_sample/ for the sample (TENKNOTS_DATA)
+      path: "{{ env_var('TENKNOTS_DATA', 'data') }}/warehouse.duckdb"
+      threads: 4
+      settings:
+        TimeZone: UTC
