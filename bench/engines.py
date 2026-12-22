@@ -98,6 +98,7 @@ def one(engine: str, n: int) -> None:
     files = sorted(RAW.glob("*.csv.zst"))[:n]
     dest = BENCH / "engines" / f"{engine}_{n}"
     shutil.rmtree(dest, ignore_errors=True)
+    dest.parent.mkdir(parents=True, exist_ok=True)
     t0 = time.perf_counter()
     if engine == "duckdb":
         rows, startup = duck_job(files, dest), 0.0

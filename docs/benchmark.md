@@ -64,3 +64,15 @@ A window function per cell on layout C, after two ways of spreading cells over 6
 | by cell range | 27.21 | 1.3 |
 
 Spark's adaptive skew handling splits skewed partitions in joins only. It does nothing for a window function partitioned by cell, so one busy cell still lands in one task.
+
+## DuckDB against Spark
+
+Regional load (read daily CSV, keep the East Coast, write Parquet), same machine, same input files.
+
+| Days | DuckDB seconds | Spark seconds | Faster |
+|---|---|---|---|
+| 1 | 1.1 | 11.4 | DuckDB |
+| 5 | 5.2 | 13.9 | DuckDB |
+| 30 | 30.7 | 56.7 | DuckDB |
+
+Spark never wins here: DuckDB is faster at every size up to 30 days on one laptop (Spark's start-up time not counted). Spark was used for the crossing job because the same SQL then runs unchanged on a cluster when the data outgrows one machine; on one machine at this size it is not needed.
