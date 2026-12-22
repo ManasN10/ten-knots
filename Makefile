@@ -11,7 +11,7 @@ START ?= 2025-10-01
 END ?= 2025-11-08
 ZONES ?= CHES
 
-.PHONY: setup test lint load crossings estimate charts site sample readme
+.PHONY: setup test lint load crossings estimate charts site sample readme package infra-check destroy
 
 setup:
 	$(PY) -m venv $(VENV)
@@ -58,3 +58,13 @@ sample:
 	$(BIN)/python -m tenknots.estimate --data $(SAMPLE)
 	$(BIN)/python -c "import json; e = {r['name']: r for r in json.load(open('$(SAMPLE)/gold/effects.json'))['effects']}; \
 		m = e['main']; assert m['low'] < 30 < m['high'], m; print('sample: planted 30, found', round(m['effect'], 1))"
+
+# Cloud (piece 3). Nothing here creates resources: `terraform apply` is run by hand after approval.
+package:
+	mkdir -p dist && rm -f dist/tenknots.zip && zip -q -r dist/tenknots.zip tenknots -x '*/__pycache__/*'
+
+infra-check: package
+	cd infra && terraform fmt -check -recursive && terraform init -backend=false -input=false >/dev/null && terraform validate
+
+destroy:
+	cd infra && terraform destroy

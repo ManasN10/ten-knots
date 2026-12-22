@@ -1,0 +1,5 @@
+# Copy to terraform.tfvars (git ignores it) and fill in.
+bucket_name = "ten-knots-CHANGE-ME-12345"
+alert_email = "you@example.com"
+# execution_class = "STANDARD"   # if a Flex run hasn't started within 20 minutes
+# max_workers     = 10           # lower it if the Glue DPU quota is under 10

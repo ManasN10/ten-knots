@@ -22,8 +22,9 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SQL = ROOT / "sql" / "crossings.sql"
-ZONES = ROOT / "data_ref" / "zones.csv"
+# On AWS Glue these files arrive next to the script, so their locations can be set from outside.
+SQL = Path(os.environ.get("TENKNOTS_SQL", ROOT / "sql" / "crossings.sql"))
+ZONES = Path(os.environ.get("TENKNOTS_ZONES", ROOT / "data_ref" / "zones.csv"))
 PING_COLS = ["mmsi", "base_date_time", "longitude", "latitude", "sog", "length", "vessel_type"]
 
 SHIP_GROUP = """CASE
@@ -66,9 +67,12 @@ def spark_session(app: str = "ten-knots"):
     os.environ.setdefault("PYSPARK_DRIVER_PYTHON", sys.executable)
     from pyspark.sql import SparkSession
 
+    builder = SparkSession.builder
+    master = os.environ.get("SPARK_MASTER", "local[*]")
+    if master != "cluster":  # on AWS Glue the cluster is already set up
+        builder = builder.master(master)
     return (
-        SparkSession.builder.master(os.environ.get("SPARK_MASTER", "local[*]"))
-        .appName(app)
+        builder.appName(app)
         .config("spark.sql.session.timeZone", "UTC")
         .config("spark.driver.memory", os.environ.get("SPARK_DRIVER_MEMORY", "6g"))
         .config("spark.sql.shuffle.partitions", os.environ.get("SPARK_SHUFFLE_PARTITIONS", "32"))
@@ -133,9 +137,12 @@ def run_sql(spark, variant: str = "main") -> None:
             spark.sql(q)
 
 
-def build(spark, data: Path, start: dt.date, end: dt.date, zones: list[str], include_rule_on: bool, variant="main"):
-    """Register the views and return the three output DataFrames."""
-    paths = bronze_paths(data, start, end)
+def build(
+    spark, data: Path, start: dt.date, end: dt.date, zones: list[str], include_rule_on: bool, variant="main",
+    paths: list[str] | None = None,
+):  # fmt: skip
+    """Register the views and return the three output DataFrames. `paths` overrides the local bronze files."""
+    paths = paths if paths is not None else bronze_paths(data, start, end)
     if not paths:
         raise SystemExit(f"no bronze files for {start}..{end} in {data / 'bronze'}")
     spark.read.parquet(*paths).select(*PING_COLS).createOrReplaceTempView("pings")

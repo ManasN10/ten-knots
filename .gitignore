@@ -9,3 +9,5 @@ infra/.terraform/
 *.tfstate*
 data_sample/
 *.egg-info/
+dist/
+infra/terraform.tfvars
