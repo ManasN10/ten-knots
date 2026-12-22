@@ -191,7 +191,9 @@ def main(argv: list[str] | None = None) -> int:
         except SealError as e:
             print(f"Refused: {e}", file=sys.stderr)
             return 3
-        print(f"Including rule-on rows. DESIGN.md commit: {commit}")
+        when = _git(ROOT, "log", "-1", "--format=%cI", commit)
+        now = dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
+        print(f"Including rule-on rows at {now}. DESIGN.md commit {commit}, committed {when}, pushed.")
     else:
         print("Sealed: writing rule-off rows only.")
 
