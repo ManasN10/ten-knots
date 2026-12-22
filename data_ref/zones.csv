@@ -1,0 +1,5 @@
+zone_id,lat0,lon0,lat_a,lon_a,lat_b,lon_b,on_utc,off_utc,line_status
+CHES,37.01025,-75.96403,36.92640,-76.00720,37.12280,-75.90640,2025-11-01 04:00:00,2026-05-01 04:00:00,"33 CFR 80.510: Cape Henry Light to Cape Charles Light (light positions approximate)"
+NYNJ,40.49506,-73.93267,40.46172,-74.00203,40.58239,-73.75478,2025-11-01 04:00:00,2026-05-01 04:00:00,"33 CFR 80.165: Sandy Hook Light to East Rockaway Inlet Breakwater Light (official coordinates)"
+DELB,38.87428,-75.02558,38.81450,-75.09250,38.93310,-74.96040,2025-11-01 04:00:00,2026-05-01 04:00:00,"33 CFR 80.503: Harbor of Refuge Light to Cape May Light (light positions approximate)"
+MORE,34.69222,-76.66897,34.69222,-76.74000,34.69222,-76.60000,2025-11-01 04:00:00,2026-05-01 04:00:00,"33 CFR 80.525(b): placeholder east-west line through the center, replace from shapefile"
