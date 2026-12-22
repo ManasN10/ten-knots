@@ -46,8 +46,8 @@ def to_xy(lat, lon, lat0, lon0):
     return (lon - lon0) * 60 * math.cos(math.radians(lat0)), (lat - lat0) * 60
 
 
-def implied_zone(z) -> Polygon:
-    """Disc of 20 miles, cut by the line from point a to point b, keeping the right-hand (ocean) side."""
+def implied_zone(z, radius: float = RADIUS) -> Polygon:
+    """Disc of `radius` miles (20 by default), cut by the line from a to b, keeping the right-hand (ocean) side."""
     ax, ay = to_xy(z.lat_a, z.lon_a, z.lat0, z.lon0)
     bx, by = to_xy(z.lat_b, z.lon_b, z.lat0, z.lon0)
     dx, dy = float(bx - ax), float(by - ay)
@@ -58,7 +58,7 @@ def implied_zone(z) -> Polygon:
     p0 = (float(ax) - big * dx, float(ay) - big * dy)
     p1 = (float(ax) + big * dx, float(ay) + big * dy)
     half = Polygon([p0, p1, (p1[0] + big * dy, p1[1] - big * dx), (p0[0] + big * dy, p0[1] - big * dx)])
-    return Point(0, 0).buffer(RADIUS, 256).intersection(half)
+    return Point(0, 0).buffer(radius, 256).intersection(half)
 
 
 def official_zones() -> dict[str, list]:
