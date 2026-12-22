@@ -1,0 +1,102 @@
+# Ten Knots
+
+How much time does the seasonal 10-knot speed rule for right whales add to a cargo ship's trip into the
+Chesapeake Bay? A pipeline over NOAA's public ship-position data, with the analysis plan committed before
+any rule-on number was computed.
+
+## The question and the answer
+
+After the rule switched on, cargo ships at the Chesapeake entrance took **20 more minutes per 20 nautical miles** inside the zone, relative to the water just outside it, than in October (95% interval 0 to 39). This is a before-and-after description, not a causal estimate: days are noisy enough that October alone could only have detected an effect above 41 minutes, so the design committed in advance calls for description only.
+
+## Three measured numbers
+
+| | |
+|---|---|
+| Ship positions read | 329,426,658 (39 daily files, 2025-10-01 to 2025-11-08) |
+| Complete zone crossings | 1,435, of which 786 cargo |
+| Change in the inside-minus-outside gap | 19.6 minutes per 20 miles (0.4 to 38.7) |
+
+![Speed spread](docs/img/speed_spread.png)
+
+Inside the zone, 58% of cargo miles were sailed above 10 knots before November 1 and 10% from November 1 to 8.
+
+![Speed by distance](docs/img/speed_distance.png)
+
+Cargo ships averaged 9.9 knots in the inside band before the switch and 8.4 after. The outside band, past the 20-mile zone edge, is the comparison.
+
+## How it works
+
+```mermaid
+flowchart LR
+  A[NOAA daily files<br/>about 8M positions each] -->|DuckDB| B[Regional Parquet]
+  B -->|Spark SQL| C[Zone crossings]
+  C --> D[Daily gap series]
+  D -->|regression + simulated cutoff| E[Effects and charts]
+```
+
+1. `tenknots/load.py` downloads each day, checks size and hash, and keeps the East Coast as Parquet (UTC).
+2. `sql/crossings.sql` turns positions into crossings of each zone, one per ship per stay in the corridor.
+3. Each crossing gets minutes per 20 miles inside (5 to 18 miles out) and outside (22 to 35 miles).
+4. `tenknots/inference.py` averages the inside-minus-outside gap by day and regresses it on the rule,
+   a seasonal slope and day of week, with Newey-West errors and a cutoff set by simulation.
+5. Rule-on data stays sealed in code until `DESIGN.md` is committed and pushed.
+
+## How sure this is
+
+- **One port, one switch.** 786 cargo crossings, but only one switch-on event. Anything else that changed on November 1 could be mistaken for the rule.
+- **Noisy days.** October alone could detect an effect of 41.4 minutes 80% of the time ([gate 2](docs/gate2.md)). A small share of ships move very slowly outside the zone, as if waiting, and they swing daily averages.
+- **Only 8 rule-on days** (November 1 to 8) before a voluntary slow zone was announced off Virginia Beach.
+- **Speeds before and after.** Median cargo speed inside the zone went from 10.4 to 9.1 knots; outside, from 11.0 to 10.6. In knots, the model gives −1.67 (−2.92 to −0.43).
+- **Checks that could have warned of trouble.** Tugs, whose speeds barely moved in the 2017 study, changed by −0.14 knots (−1.20 to 0.92). Using the inside band alone gives 19.9 minutes, close to the main result, so ships do not seem to make up time outside. Dropping the seasonal slope moves the estimate to 27.5: the daily gap was already drifting up in late October.
+- **Data checks passed** ([gate 1](docs/gate1.md)): 39 of 39 files, 20.9 cargo crossings a day, 97% of crossings reach both bands. Zone lines were checked against NOAA's shapes ([zones](docs/zones.md)).
+
+Every secondary result named in `DESIGN.md`, whatever it shows:
+
+| Result | Ships | Estimate | Interval | Unit | Days | Note |
+|---|---|---|---|---|---|---|
+| knots | cargo | −1.7 | −2.9 to −0.4 | knots (slower is negative) | 39 |  |
+| log minutes | cargo | 16.5 | 3.8 to 30.9 | percent | 39 |  |
+| no seasonal slope | cargo | 27.5 | 13.2 to 41.8 | minutes per 20 nm | 39 |  |
+| inside only | cargo | 19.9 | 6.5 to 33.3 | minutes per 20 nm | 39 | Outside column set to a constant |
+| tankers | tanker | not estimable | | minutes per 20 nm | 3 | Not estimable: only 3 days had 3 or more crossings, 0 of them with the rule on |
+| tugs knots | tug | −0.1 | −1.2 to 0.9 | knots (slower is negative) | 21 |  |
+| window ends nov 6 | cargo | 18.3 | −5.7 to 42.3 | minutes per 20 nm | 37 | Slow zone east of Virginia Beach took effect Nov 7 |
+| window starts oct 12 | cargo | 23.8 | −5.4 to 53.1 | minutes per 20 nm | 28 | October 1 to 11 not confirmed free of slow zones |
+| wide gap | cargo | 22.1 | −0.5 to 44.7 | minutes per 20 nm | 39 | Inside 5-15, outside 25-35, at least 6 miles each |
+| no government codes | cargo | 19.6 | 0.4 to 38.7 | minutes per 20 nm | 39 | 85 ships reported code 35 or 55 nearby; 0 of them made cargo crossings and were dropped |
+| wave height | cargo | 18.2 | −0.9 to 37.2 | minutes per 20 nm | 39 | Daily mean wave height at buoy 44099 added |
+
+![All results](docs/img/all_results.png)
+
+## Run it yourself
+
+Needs Python 3.12 or 3.13 and Java 17 or 21. The sample is a made-up season, so nothing is downloaded.
+
+```sh
+make setup
+make test
+make sample
+```
+
+## What went wrong
+
+- **Laptop time zone.** Every time shifted by 5 hours with no error when naive timestamps went into Spark. Caught now by `test_00`, `test_11`.
+- **Two positions in one minute.** Division by zero stopped the job. Caught now by `test_03`.
+- **Ships that anchor between the bands.** They vanished from the results. Caught now by `test_04`.
+
+More in [docs/incidents.md](docs/incidents.md).
+
+## Sources
+
+- Ship positions: NOAA Office for Coastal Management, AIS daily files, https://www.fisheries.noaa.gov/inport/item/77594
+- The rule: 50 CFR 224.105. Zone shapes: NOAA Fisheries, https://www.fisheries.noaa.gov/inport/item/70994
+- Voluntary slow zones: NOAA Fisheries bulletins, listed in `data_ref/slow_zones.csv`
+- Waves: NDBC buoy 44099, https://www.ndbc.noaa.gov/station_page.php?station=44099
+- Industrial Economics et al. (2020), economic analysis of the vessel speed rule, 2017 data: https://tethys.pnl.gov/sites/default/files/publications/Industrial_economics_et_al_2020.pdf
+- NOAA Fisheries' own North Atlantic Right Whale Speed Zone Dashboard, which reports speeds in the zones: https://www.fisheries.noaa.gov/endangered-species-conservation/north-atlantic-right-whale-speed-zone-dashboard
+
+## Where each number comes from
+
+Positions and crossings: `docs/results/summary.json`. Estimates and before-and-after numbers: `docs/results/effects.json`. Chart numbers: `docs/results/charts.json`. Gates: `docs/gate1.json`, `docs/gate2.json`. All are written by the code; `make readme` rebuilds this file from them.
+
+Design committed before any rule-on result: `b7a48a6`.

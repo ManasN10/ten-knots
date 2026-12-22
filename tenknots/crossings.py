@@ -204,7 +204,8 @@ def main(argv: list[str] | None = None) -> int:
     for name, df in [("fct_zone_crossing", fct), ("speed_histogram", histogram), ("speed_profile", profile)]:
         df.write.mode("overwrite").partitionBy("zone_id").parquet(str(silver / name))
     n = spark.read.parquet(str(silver / "fct_zone_crossing")).where(f"zone_id IN ({', '.join(map(repr, zones))})")
-    print(f"Wrote {n.count()} crossings for {','.join(zones)} {a.start}..{a.end} to {silver}")
+    shown = silver.relative_to(ROOT) if silver.is_relative_to(ROOT) else silver
+    print(f"Wrote {n.count()} crossings for {','.join(zones)} {a.start}..{a.end} to {shown}")
     spark.stop()
     return 0
 

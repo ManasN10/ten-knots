@@ -59,14 +59,19 @@ def render(s: dict, e: dict, g1: dict, g2: dict, charts: dict, incidents: list[s
         answer = (
             f"After the rule switched on, cargo ships at the Chesapeake entrance took **{fmt(abs(main['effect']))} "
             f"{direction} minutes per 20 nautical miles** inside the zone, relative to the water just outside it, "
-            f"than in October (interval {fmt(main['low'])} to {fmt(main['high'])}). This is a before-and-after "
+            f"than in October (95% interval {fmt(main['low'])} to {fmt(main['high'])}). This is a before-and-after "
             f"description, not a causal estimate: days are noisy enough that October alone could only have detected "
             f"an effect above {fmt(det)} minutes, so the design committed in advance calls for description only."
         )
     secondary = [r for n, r in eff.items() if n not in ("main",)]
     sec_lines = "\n".join(
-        f"| {r['name'].replace('_', ' ')} | {r['group']} | {fmt(r['effect'], 1)} | {fmt(r['low'], 1)} to "
-        f"{fmt(r['high'], 1)} | {r['unit']} | {r['days']} | {r['note']} |"
+        f"| {r['name'].replace('_', ' ')} | {r['group']} | "
+        + (
+            "not estimable | | "
+            if r["effect"] is None
+            else f"{fmt(r['effect'], 1)} | {fmt(r['low'], 1)} to {fmt(r['high'], 1)} | "
+        )
+        + f"{r['unit']} | {int(r['days'])} | {r['note']} |"
         for r in secondary
     )
     off, on = desc["false"], desc["true"]
@@ -131,6 +136,13 @@ def render(s: dict, e: dict, g1: dict, g2: dict, charts: dict, incidents: list[s
         f"{fmt(off['inside_knots_median'], 1)} to {fmt(on['inside_knots_median'], 1)} knots; outside, from "
         f"{fmt(off['outside_knots_median'], 1)} to {fmt(on['outside_knots_median'], 1)}. In knots, the model gives "
         f"{fmt(knots['effect'], 2)} ({fmt(knots['low'], 2)} to {fmt(knots['high'], 2)}).",
+        f"- **Checks that could have warned of trouble.** Tugs, whose speeds barely moved in the 2017 study, "
+        "changed by "
+        f"{fmt(eff['tugs_knots']['effect'], 2)} knots ({fmt(eff['tugs_knots']['low'], 2)} to "
+        f"{fmt(eff['tugs_knots']['high'], 2)}). Using the inside band alone gives "
+        f"{fmt(eff['inside_only']['effect'], 1)} minutes, close to the main result, so ships do not seem to make up "
+        "time outside. Dropping the seasonal slope moves the estimate to "
+        f"{fmt(eff['no_seasonal_slope']['effect'], 1)}: the daily gap was already drifting up in late October.",
         f"- **Data checks passed** ([gate 1](docs/gate1.md)): {g1['files']['files_ok']} of "
         f"{g1['files']['files_expected']} files, {fmt(g1['cargo_per_day'], 1)} cargo crossings a day, "
         f"{g1['reach']:.0%} of crossings reach both bands. Zone lines were checked against NOAA's shapes "

@@ -69,8 +69,13 @@ def used(x: pd.DataFrame, exclude=()) -> int:
 
 def row(name, group, outcome, unit, r, n, note=""):
     keep = ["effect", "low", "high", "cutoff", "days", "days_on", "detectable", "sd_day", "sd_noise"]
-    return {"name": name, "group": group, "outcome": outcome, "unit": unit, "window": "on_switch",
-            **{k: r[k] for k in keep}, "crossings": n, "note": note}  # fmt: skip
+    out = {"name": name, "group": group, "outcome": outcome, "unit": unit, "window": "on_switch",
+           **{k: (float(r[k]) if np.isfinite(r[k]) else None) for k in keep}, "crossings": n, "note": note}  # fmt: skip
+    if r["days_on"] == 0 or not (np.isfinite(r["low"]) and np.isfinite(r["high"])):
+        why = (f"Not estimable: only {r['days']} days had 3 or more crossings, {r['days_on']} of them with the "
+               "rule on")  # fmt: skip
+        out.update({"effect": None, "low": None, "high": None, "note": "; ".join(x for x in (why, note) if x)})
+    return out
 
 
 def run(data: Path) -> tuple[list[dict], dict]:
@@ -124,8 +129,10 @@ def run(data: Path) -> tuple[list[dict], dict]:
 
     gov = government_mmsi(data)
     nogov = cargo[~cargo.mmsi.isin(gov)]
+    hit = int(cargo.mmsi.isin(gov).groupby(cargo.mmsi).any().sum())
     out.append(row("no_government_codes", "cargo", minutes, "minutes per 20 nm", inference.estimate(nogov),
-                   used(nogov), f"Dropped {len(gov)} ships that ever reported code 35 or 55 nearby"))  # fmt: skip
+                   used(nogov), f"{len(gov)} ships reported code 35 or 55 nearby; {hit} of them made cargo "
+                   "crossings and were dropped"))  # fmt: skip
 
     w = pd.read_csv(WAVES, parse_dates=["local_date"]).set_index("local_date").wave_height_m
     out.append(row("wave_height", "cargo", minutes, "minutes per 20 nm", estimate_with(cargo, w), used(cargo),
@@ -173,7 +180,10 @@ def main(argv=None) -> int:
     (gold / "effects.json").write_text(json.dumps({**meta, "effects": rows, "descriptive": desc}, indent=2) + "\n")
     pd.DataFrame(rows).to_csv(gold / "effects.csv", index=False)
     for r in rows:
-        print(f"{r['name']:22s} {r['effect']:8.2f} [{r['low']:8.2f}, {r['high']:8.2f}] {r['unit']}")
+        if r["effect"] is None:
+            print(f"{r['name']:22s} {r['note']}")
+        else:
+            print(f"{r['name']:22s} {r['effect']:8.2f} [{r['low']:8.2f}, {r['high']:8.2f}] {r['unit']}")
     return 0
 
 

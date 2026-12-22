@@ -1,0 +1,21 @@
+{
+  "speed_spread": {
+    "share_over_10_off": 0.5841627456283688,
+    "share_over_10_on": 0.09572255194318142
+  },
+  "speed_distance": {
+    "inside_knots_off": 9.867720312942703,
+    "inside_knots_on": 8.401998515825623
+  },
+  "day_by_day": {
+    "daily_gap_off": 0.053369261344026274,
+    "daily_gap_on": 28.322624499406977,
+    "days": 39
+  },
+  "all_results": {
+    "estimates": 11,
+    "not_estimable": [
+      "tankers"
+    ]
+  }
+}

@@ -66,10 +66,11 @@ def speed_spread(data: Path, out: Path) -> dict:
     ax.step(x, share.get(True, 0) * 100, where="mid", color=ACCENT, lw=1.8)
     ax.axvline(10, color=INK, lw=0.8, ls="--")
     ax.text(10.1, 0.02, "10 knots", transform=ax.get_xaxis_transform(), fontsize=9)
-    peak_off = share[False].idxmax() if False in share else 0
     peak_on = share[True].idxmax() if True in share else 0
-    ax.annotate("before Nov 1", (peak_off + 0.125, share[False].max() * 100), xytext=(8, 8),
-                textcoords="offset points", color="#4b5563")  # fmt: skip
+    if False in share:  # label the grey bars a few knots above their peak, clear of the 10-knot line
+        lx = min(float(share.index.max()), float(share[False].idxmax()) + 4)
+        ly = float(share[False].loc[share.index >= lx].iloc[0]) * 100
+        ax.text(lx, ly + 1.0, "before Nov 1", color="#4b5563")
     ax.annotate("Nov 1 to 8", (peak_on + 0.125, share[True].max() * 100), xytext=(-10, -4), ha="right",
                 textcoords="offset points", color=ACCENT)  # fmt: skip
     ax.set_xlim(0, 20)
@@ -144,6 +145,8 @@ def day_by_day(data: Path, out: Path) -> dict:
 
 def all_results(data: Path, out: Path) -> dict:
     e = pd.DataFrame(json.loads((data / "gold" / "effects.json").read_text())["effects"])
+    skipped = e[e.effect.isna()].name.tolist()
+    e = e[e.effect.notna()].astype({"effect": float, "low": float, "high": float})
     units = list(dict.fromkeys(e.unit))
     fig, axes = plt.subplots(len(units), 1, figsize=(7.5, 1.2 + 0.42 * len(e)), squeeze=False,
                              gridspec_kw={"height_ratios": [max(1, (e.unit == u).sum()) for u in units]})  # fmt: skip
@@ -153,19 +156,22 @@ def all_results(data: Path, out: Path) -> dict:
         ax.axvline(0, color=GREY, lw=0.8)
         if unit.startswith("minutes"):
             ax.axvline(EXPECTED_2017, color="#b45309", lw=0.8, ls=":")
-            ax.text(EXPECTED_2017, -0.75, " 2017 study, about 33", color="#b45309", fontsize=8, va="top")
+
         colors = [ACCENT if n == "main" else INK for n in k.name]
         ax.hlines(y, k.low, k.high, color=colors, lw=2)
         ax.scatter(k.effect, y, color=colors, zorder=3, s=18)
         ax.set_yticks(y, [n.replace("_", " ") for n in k.name])
-        ax.set_xlabel(unit)
+        ax.set_xlabel(unit + ("   (dotted: 2017 study, about 33)" if unit.startswith("minutes") else ""))
     main = e.set_index("name").loc["main"]
     axes[0, 0].set_title(
         f"Every estimate, with its interval. Main: {main.effect:.0f} minutes per 20 miles "
         f"({main.low:.0f} to {main.high:.0f})"
     )
+    if skipped:
+        fig.text(0.01, 0.005, "Not estimable, so not shown: " + ", ".join(s.replace("_", " ") for s in skipped),
+                 fontsize=8, color="#6b7280")  # fmt: skip
     save(fig, out, "all_results")
-    return {"estimates": int(len(e))}
+    return {"estimates": int(len(e)), "not_estimable": skipped}
 
 
 def main(argv=None) -> int:

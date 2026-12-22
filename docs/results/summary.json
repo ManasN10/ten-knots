@@ -1,0 +1,12 @@
+{
+  "window": [
+    "2025-10-01",
+    "2025-11-08"
+  ],
+  "days_loaded": 39,
+  "positions_read": 329426658,
+  "positions_in_region": 57187133,
+  "crossings_all": 1435,
+  "crossings_cargo": 786,
+  "written_utc": "2026-12-22T15:54:49+00:00"
+}
