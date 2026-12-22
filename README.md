@@ -6,7 +6,7 @@ any rule-on number was computed.
 
 ## The question and the answer
 
-After the rule switched on, cargo ships at the Chesapeake entrance took **20 more minutes per 20 nautical miles** inside the zone, relative to the water just outside it, than in October (95% interval 0 to 39). This is a before-and-after description, not a causal estimate: days are noisy enough that October alone could only have detected an effect above 41 minutes, so the design committed in advance calls for description only.
+After the rule switched on, cargo ships at the Chesapeake entrance took **19.6 more minutes per 20 nautical miles** inside the zone, relative to the water just outside it, than in October, after adjusting for direction, ship length, a seasonal slope and day of week (95% interval 0.4 to 38.7). This is a before-and-after description, not a causal estimate: days are so noisy that October alone would catch an effect only if it were about 41 minutes or more (80% of the time), so the plan committed in advance calls for description.
 
 ## Three measured numbers
 
@@ -22,7 +22,7 @@ Inside the zone, 58% of cargo miles were sailed above 10 knots before November 1
 
 ![Speed by distance](docs/img/speed_distance.png)
 
-Cargo ships averaged 9.9 knots in the inside band before the switch and 8.4 after. The outside band, past the 20-mile zone edge, is the comparison.
+Pooling all cargo miles, ships averaged 9.9 knots in the inside band before the switch and 8.4 after (the typical single crossing was a little faster: median 10.4 and 9.1). The outside band, past the 20-mile zone edge, is the comparison.
 
 ## How it works
 

@@ -48,6 +48,7 @@ def render(s: dict, e: dict, g1: dict, g2: dict, charts: dict, incidents: list[s
     det = g2["gate"]["detectable"]
     causal = det <= 20
     sp, sd = charts["speed_spread"], charts["speed_distance"]
+    off, on = desc["false"], desc["true"]
     direction = "more" if main["effect"] >= 0 else "fewer"
     if causal:
         answer = (
@@ -57,11 +58,12 @@ def render(s: dict, e: dict, g1: dict, g2: dict, charts: dict, incidents: list[s
         )
     else:
         answer = (
-            f"After the rule switched on, cargo ships at the Chesapeake entrance took **{fmt(abs(main['effect']))} "
+            f"After the rule switched on, cargo ships at the Chesapeake entrance took **{fmt(abs(main['effect']), 1)} "
             f"{direction} minutes per 20 nautical miles** inside the zone, relative to the water just outside it, "
-            f"than in October (95% interval {fmt(main['low'])} to {fmt(main['high'])}). This is a before-and-after "
-            f"description, not a causal estimate: days are noisy enough that October alone could only have detected "
-            f"an effect above {fmt(det)} minutes, so the design committed in advance calls for description only."
+            f"than in October, after adjusting for direction, ship length, a seasonal slope and day of week (95% "
+            f"interval {fmt(main['low'], 1)} to {fmt(main['high'], 1)}). This is a before-and-after description, not "
+            f"a causal estimate: days are so noisy that October alone would catch an effect only if it were about "
+            f"{fmt(det)} minutes or more (80% of the time), so the plan committed in advance calls for description."
         )
     secondary = [r for n, r in eff.items() if n not in ("main",)]
     sec_lines = "\n".join(
@@ -74,7 +76,6 @@ def render(s: dict, e: dict, g1: dict, g2: dict, charts: dict, incidents: list[s
         + f"{r['unit']} | {int(r['days'])} | {r['note']} |"
         for r in secondary
     )
-    off, on = desc["false"], desc["true"]
     lines = [
         "# Ten Knots",
         "",
@@ -103,8 +104,10 @@ def render(s: dict, e: dict, g1: dict, g2: dict, charts: dict, incidents: list[s
         "",
         "![Speed by distance](docs/img/speed_distance.png)",
         "",
-        f"Cargo ships averaged {fmt(sd['inside_knots_off'], 1)} knots in the inside band before the switch and "
-        f"{fmt(sd['inside_knots_on'], 1)} after. The outside band, past the 20-mile zone edge, is the comparison.",
+        f"Pooling all cargo miles, ships averaged {fmt(sd['inside_knots_off'], 1)} knots in the inside band before the "
+        f"switch and {fmt(sd['inside_knots_on'], 1)} after (the typical single crossing was a little faster: median "
+        f"{fmt(off['inside_knots_median'], 1)} and {fmt(on['inside_knots_median'], 1)}). The outside band, past the "
+        "20-mile zone edge, is the comparison.",
         "",
         "## How it works",
         "",
