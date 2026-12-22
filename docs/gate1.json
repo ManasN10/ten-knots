@@ -1,0 +1,35 @@
+{
+  "zone": "CHES",
+  "days": 31,
+  "cargo_crossings": 647,
+  "cargo_per_day": 20.870967741935484,
+  "cargo_per_day_min": 13,
+  "traffic_pass": true,
+  "cargo_with_inside_band": 672,
+  "reach": 0.9732142857142857,
+  "reach_pass": true,
+  "median_inside_knots": 10.370059728318049,
+  "median_outside_knots": 10.983679478592876,
+  "sense_pass": true,
+  "all_crossings": 1167,
+  "cargo_near_switch": 6,
+  "crossings_by_group": {
+    "cargo": 647,
+    "pleasure": 162,
+    "fishing": 81,
+    "other": 77,
+    "tug": 77,
+    "passenger": 41,
+    "government": 38,
+    "tanker": 33
+  },
+  "cargo_leaving_official_zone": 3,
+  "cargo_leaving_official_zone_share": 0.00463678516228748,
+  "files": {
+    "files_ok": 39,
+    "files_expected": 39,
+    "late_window_complete": true,
+    "pass": true
+  },
+  "pass": true
+}

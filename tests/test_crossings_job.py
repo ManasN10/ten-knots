@@ -110,3 +110,13 @@ def test_midnight_crossing_kept_by_local_date(spark, tmp_path):
     write_bronze(tmp_path, track(t0="2025-10-21 01:00"))
     fct, _, _ = crossings.build(spark, tmp_path, dt.date(2025, 10, 20), dt.date(2025, 10, 20), ["CHES"], False)
     assert [str(r.local_date) for r in fct.collect()] == ["2025-10-20"]
+
+
+def test_written_times_are_marked_utc(spark, tmp_path):
+    import pyarrow.parquet as pq
+
+    write_bronze(tmp_path, track(t0="2025-10-20 12:00"))
+    fct, _, _ = crossings.build(spark, tmp_path, dt.date(2025, 10, 20), dt.date(2025, 10, 20), ["CHES"], False)
+    fct.write.parquet(str(tmp_path / "out"))
+    schema = pq.read_schema(next((tmp_path / "out").glob("*.parquet")))
+    assert str(schema.field("started_at").type) == "timestamp[us, tz=UTC]"

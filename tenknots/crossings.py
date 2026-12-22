@@ -73,6 +73,8 @@ def spark_session(app: str = "ten-knots"):
         .config("spark.driver.memory", os.environ.get("SPARK_DRIVER_MEMORY", "6g"))
         .config("spark.sql.shuffle.partitions", os.environ.get("SPARK_SHUFFLE_PARTITIONS", "32"))
         .config("spark.sql.sources.partitionOverwriteMode", "dynamic")
+        # Mark timestamps as UTC in the files (the default INT96 reads back without a time zone)
+        .config("spark.sql.parquet.outputTimestampType", "TIMESTAMP_MICROS")
         .config("spark.ui.enabled", "false")
         .getOrCreate()
     )
@@ -114,6 +116,9 @@ def build(spark, data: Path, start: dt.date, end: dt.date, zones: list[str], inc
     spark.read.parquet(*paths).select(*PING_COLS).createOrReplaceTempView("pings")
     zone_table(spark, zones).createOrReplaceTempView("dim_zone")
     run_sql(spark)
+    # Every output reads int_crossings; compute it once
+    spark.catalog.clearCache()
+    spark.sql("CACHE TABLE int_crossings")
 
     seal = "" if include_rule_on else "AND NOT rule_on"
     fct = spark.sql(f"""
@@ -121,6 +126,7 @@ def build(spark, data: Path, start: dt.date, end: dt.date, zones: list[str], inc
         FROM fct_zone_crossing
         WHERE local_date BETWEEN DATE'{start}' AND DATE'{end}' {seal}""")
     fct.createOrReplaceTempView("kept_crossings")
+    spark.sql("CACHE TABLE kept_crossings")
 
     # Ping steps of kept crossings only, counted the same way as fct_zone_crossing
     spark.sql("""

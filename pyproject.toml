@@ -13,7 +13,7 @@ dependencies = [
   "duckdb>=2,<3",
   "pyspark==4.1.*",
   "pandas>=2.2,<3",
-  "numpy>=2,<3",
+  "numpy>=2,<2.5",  # 2.5 deprecates pd.Timedelta(days=...), used by inference.py
   "pyarrow>=18",
   "h3>=4,<5",
   "matplotlib>=3.9,<4",
