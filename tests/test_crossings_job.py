@@ -127,3 +127,15 @@ def test_wide_gap_variant_swaps_band_edges_only():
     assert "nm < 15 THEN 'inside'" in wide and "nm >= 25 AND nm <= 35" in wide and "in_nm >= 6" in wide
     assert len(main.splitlines()) == len(wide.splitlines())
     assert sum(a != b for a, b in zip(main.splitlines(), wide.splitlines())) == 3
+
+
+def test_one_position_per_ship_per_minute(spark, tmp_path):
+    # Three reports in one minute, as AIS often sends: the staging step must keep exactly one
+    rows = track(t0="2025-10-20 12:00")
+    x = rows[40]
+    extra = [(x[0], x[1] + pd.Timedelta(seconds=s), x[2] + 0.0001 * k, x[3], x[4], x[5], x[6])
+             for k, s in enumerate([10, 40], start=1)]  # fmt: skip
+    write_bronze(tmp_path, rows + extra)
+    crossings.build(spark, tmp_path, dt.date(2025, 10, 20), dt.date(2025, 10, 20), ["CHES"], False)
+    dup = spark.sql("SELECT mmsi, ts FROM stg_pings GROUP BY mmsi, ts HAVING COUNT(*) > 1").count()
+    assert dup == 0
