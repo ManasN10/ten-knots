@@ -48,7 +48,84 @@ def excluded_days(zone_id: str, start: dt.date, end: dt.date, count_from: str = 
     return out.drop_duplicates("local_date").sort_values("local_date").reset_index(drop=True)
 
 
+# ---------- season calendar (piece 4, step 2) ----------
+
+PORTS = ["CHES", "DELB", "NYNJ", "MORE"]
+SEASON = (dt.date(2025, 10, 1), dt.date(2026, 5, 31))
+WINDOWS = {"switch-on (Oct 1 to Nov 8)": (dt.date(2025, 10, 1), dt.date(2025, 11, 8)),
+           "switch-off (Apr 1 to May 31)": (dt.date(2026, 4, 1), dt.date(2026, 5, 31))}  # fmt: skip
+# Periods the sources could not cover (docs/slow_zones.md). A zone could have been active on these days
+# without any bulletin or archived page found that lists it.
+UNCONFIRMED = [
+    (dt.date(2025, 10, 1), dt.date(2025, 10, 11), "no bulletin found for zones starting Sep 16 to Oct 8, and "
+     "NOAA's page was not kept current during the October 2025 shutdown"),
+    (dt.date(2025, 11, 14), dt.date(2025, 12, 6), "no bulletin or archived page found for zones starting "
+     "Nov 14 to 21"),
+]  # fmt: skip
+
+
+def calendar() -> pd.DataFrame:
+    """One row per port and local day: clean, excluded, excluded only from the effective date, or not confirmed."""
+    days = pd.date_range(*SEASON).date
+    out = []
+    for port in PORTS:
+        main = set(excluded_days(port, *SEASON, "announced").local_date)
+        strict = set(excluded_days(port, *SEASON, "effective").local_date)
+        for d in days:
+            if d in main:
+                s = "excluded"
+            elif d in strict:
+                s = "excluded counting from effective date only"
+            elif any(a <= d <= b for a, b, _ in UNCONFIRMED):
+                s = "not confirmed"
+            else:
+                s = "clean"
+            out.append({"zone_id": port, "local_date": d, "status": s})
+    return pd.DataFrame(out)
+
+
+def write_calendar(out_dir: Path = ROOT / "docs") -> pd.DataFrame:
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    from matplotlib.colors import ListedColormap
+    from matplotlib.patches import Patch
+
+    cal = calendar()
+    order = ["clean", "not confirmed", "excluded counting from effective date only", "excluded"]
+    colors = ["#e5e7eb", "#fde68a", "#93c5fd", "#1d4ed8"]
+    grid = cal.pivot(index="zone_id", columns="local_date", values="status").loc[PORTS].map(order.index)
+    fig, ax = plt.subplots(figsize=(11, 2.6))
+    ax.imshow(grid.values, aspect="auto", cmap=ListedColormap(colors), vmin=-0.5, vmax=3.5, interpolation="none")
+    days = list(grid.columns)
+    ticks = [i for i, d in enumerate(days) if d.day == 1]
+    ax.set_xticks(ticks, [days[i].strftime("%b %Y") if days[i].month in (10, 1) else days[i].strftime("%b")
+                          for i in ticks])  # fmt: skip
+    ax.set_yticks(range(len(PORTS)), PORTS)
+    for d in (dt.date(2025, 11, 1), dt.date(2026, 5, 1)):
+        ax.axvline(days.index(d) - 0.5, color="#111827", lw=1)
+    for name, (a, b) in WINDOWS.items():
+        ax.axvspan(days.index(a) - 0.5, days.index(b) + 0.5, ymin=1.0, ymax=1.06, color="#111827", clip_on=False)
+    ax.set_title("Voluntary slow zones over each port's outside band, by local day (black bars: the two windows)",
+                 loc="left", fontsize=10, pad=12)  # fmt: skip
+    ax.legend(handles=[Patch(color=c, label=o) for c, o in zip(colors, order)], loc="upper center",
+              bbox_to_anchor=(0.5, -0.18), ncol=4, frameon=False, fontsize=8)  # fmt: skip
+    for s in ax.spines.values():
+        s.set_visible(False)
+    fig.tight_layout()
+    (out_dir / "img").mkdir(parents=True, exist_ok=True)
+    for ext in ("png", "svg"):
+        fig.savefig(out_dir / "img" / f"slow_zone_calendar.{ext}", dpi=140)
+    plt.close(fig)
+    cal.to_csv(out_dir / "results" / "slow_zone_calendar.csv", index=False)
+    return cal
+
+
 if __name__ == "__main__":
     for how in ["announced", "effective"]:
         d = excluded_days("CHES", dt.date(2025, 10, 1), dt.date(2025, 11, 8), how)
         print(how, len(d), list(map(str, d.local_date)), sorted(set(d.slow_zone)))
+    cal = write_calendar()
+    for (port, status), n in cal.groupby(["zone_id", "status"]).size().items():
+        print(port, status, n)

@@ -1,0 +1,973 @@
+zone_id,local_date,status
+CHES,2025-10-01,not confirmed
+CHES,2025-10-02,not confirmed
+CHES,2025-10-03,not confirmed
+CHES,2025-10-04,not confirmed
+CHES,2025-10-05,not confirmed
+CHES,2025-10-06,not confirmed
+CHES,2025-10-07,not confirmed
+CHES,2025-10-08,not confirmed
+CHES,2025-10-09,not confirmed
+CHES,2025-10-10,not confirmed
+CHES,2025-10-11,not confirmed
+CHES,2025-10-12,clean
+CHES,2025-10-13,clean
+CHES,2025-10-14,clean
+CHES,2025-10-15,clean
+CHES,2025-10-16,clean
+CHES,2025-10-17,clean
+CHES,2025-10-18,clean
+CHES,2025-10-19,clean
+CHES,2025-10-20,clean
+CHES,2025-10-21,clean
+CHES,2025-10-22,clean
+CHES,2025-10-23,clean
+CHES,2025-10-24,clean
+CHES,2025-10-25,clean
+CHES,2025-10-26,clean
+CHES,2025-10-27,clean
+CHES,2025-10-28,clean
+CHES,2025-10-29,clean
+CHES,2025-10-30,clean
+CHES,2025-10-31,clean
+CHES,2025-11-01,clean
+CHES,2025-11-02,clean
+CHES,2025-11-03,clean
+CHES,2025-11-04,clean
+CHES,2025-11-05,clean
+CHES,2025-11-06,clean
+CHES,2025-11-07,excluded counting from effective date only
+CHES,2025-11-08,excluded counting from effective date only
+CHES,2025-11-09,excluded
+CHES,2025-11-10,excluded
+CHES,2025-11-11,excluded
+CHES,2025-11-12,excluded
+CHES,2025-11-13,excluded
+CHES,2025-11-14,excluded
+CHES,2025-11-15,excluded
+CHES,2025-11-16,excluded
+CHES,2025-11-17,excluded
+CHES,2025-11-18,excluded
+CHES,2025-11-19,excluded
+CHES,2025-11-20,excluded
+CHES,2025-11-21,excluded
+CHES,2025-11-22,excluded
+CHES,2025-11-23,excluded
+CHES,2025-11-24,excluded
+CHES,2025-11-25,excluded
+CHES,2025-11-26,excluded
+CHES,2025-11-27,excluded
+CHES,2025-11-28,excluded
+CHES,2025-11-29,excluded
+CHES,2025-11-30,excluded
+CHES,2025-12-01,excluded
+CHES,2025-12-02,excluded
+CHES,2025-12-03,excluded
+CHES,2025-12-04,excluded
+CHES,2025-12-05,excluded
+CHES,2025-12-06,excluded
+CHES,2025-12-07,excluded
+CHES,2025-12-08,excluded
+CHES,2025-12-09,excluded
+CHES,2025-12-10,excluded
+CHES,2025-12-11,excluded
+CHES,2025-12-12,excluded
+CHES,2025-12-13,excluded
+CHES,2025-12-14,excluded
+CHES,2025-12-15,excluded
+CHES,2025-12-16,excluded
+CHES,2025-12-17,excluded
+CHES,2025-12-18,excluded
+CHES,2025-12-19,excluded
+CHES,2025-12-20,excluded
+CHES,2025-12-21,excluded
+CHES,2025-12-22,excluded
+CHES,2025-12-23,excluded
+CHES,2025-12-24,excluded
+CHES,2025-12-25,excluded
+CHES,2025-12-26,excluded
+CHES,2025-12-27,excluded
+CHES,2025-12-28,excluded
+CHES,2025-12-29,excluded
+CHES,2025-12-30,excluded
+CHES,2025-12-31,excluded
+CHES,2026-01-01,excluded
+CHES,2026-01-02,excluded
+CHES,2026-01-03,excluded
+CHES,2026-01-04,excluded
+CHES,2026-01-05,excluded
+CHES,2026-01-06,excluded
+CHES,2026-01-07,excluded
+CHES,2026-01-08,excluded
+CHES,2026-01-09,excluded
+CHES,2026-01-10,excluded
+CHES,2026-01-11,excluded
+CHES,2026-01-12,excluded
+CHES,2026-01-13,excluded
+CHES,2026-01-14,excluded
+CHES,2026-01-15,excluded
+CHES,2026-01-16,excluded
+CHES,2026-01-17,excluded
+CHES,2026-01-18,excluded
+CHES,2026-01-19,excluded
+CHES,2026-01-20,excluded
+CHES,2026-01-21,excluded
+CHES,2026-01-22,excluded
+CHES,2026-01-23,excluded
+CHES,2026-01-24,excluded
+CHES,2026-01-25,excluded
+CHES,2026-01-26,excluded
+CHES,2026-01-27,excluded
+CHES,2026-01-28,excluded
+CHES,2026-01-29,excluded
+CHES,2026-01-30,excluded
+CHES,2026-01-31,excluded
+CHES,2026-02-01,excluded
+CHES,2026-02-02,excluded
+CHES,2026-02-03,excluded
+CHES,2026-02-04,excluded
+CHES,2026-02-05,excluded
+CHES,2026-02-06,excluded
+CHES,2026-02-07,excluded
+CHES,2026-02-08,excluded
+CHES,2026-02-09,excluded
+CHES,2026-02-10,excluded
+CHES,2026-02-11,excluded
+CHES,2026-02-12,clean
+CHES,2026-02-13,clean
+CHES,2026-02-14,clean
+CHES,2026-02-15,clean
+CHES,2026-02-16,clean
+CHES,2026-02-17,clean
+CHES,2026-02-18,clean
+CHES,2026-02-19,clean
+CHES,2026-02-20,clean
+CHES,2026-02-21,clean
+CHES,2026-02-22,clean
+CHES,2026-02-23,clean
+CHES,2026-02-24,clean
+CHES,2026-02-25,clean
+CHES,2026-02-26,clean
+CHES,2026-02-27,clean
+CHES,2026-02-28,clean
+CHES,2026-03-01,clean
+CHES,2026-03-02,clean
+CHES,2026-03-03,clean
+CHES,2026-03-04,clean
+CHES,2026-03-05,clean
+CHES,2026-03-06,clean
+CHES,2026-03-07,clean
+CHES,2026-03-08,clean
+CHES,2026-03-09,clean
+CHES,2026-03-10,clean
+CHES,2026-03-11,clean
+CHES,2026-03-12,clean
+CHES,2026-03-13,clean
+CHES,2026-03-14,clean
+CHES,2026-03-15,clean
+CHES,2026-03-16,clean
+CHES,2026-03-17,clean
+CHES,2026-03-18,clean
+CHES,2026-03-19,clean
+CHES,2026-03-20,clean
+CHES,2026-03-21,clean
+CHES,2026-03-22,clean
+CHES,2026-03-23,clean
+CHES,2026-03-24,clean
+CHES,2026-03-25,clean
+CHES,2026-03-26,clean
+CHES,2026-03-27,clean
+CHES,2026-03-28,clean
+CHES,2026-03-29,clean
+CHES,2026-03-30,clean
+CHES,2026-03-31,clean
+CHES,2026-04-01,clean
+CHES,2026-04-02,clean
+CHES,2026-04-03,clean
+CHES,2026-04-04,clean
+CHES,2026-04-05,clean
+CHES,2026-04-06,clean
+CHES,2026-04-07,clean
+CHES,2026-04-08,clean
+CHES,2026-04-09,clean
+CHES,2026-04-10,clean
+CHES,2026-04-11,clean
+CHES,2026-04-12,clean
+CHES,2026-04-13,clean
+CHES,2026-04-14,clean
+CHES,2026-04-15,clean
+CHES,2026-04-16,clean
+CHES,2026-04-17,clean
+CHES,2026-04-18,clean
+CHES,2026-04-19,clean
+CHES,2026-04-20,clean
+CHES,2026-04-21,clean
+CHES,2026-04-22,clean
+CHES,2026-04-23,clean
+CHES,2026-04-24,clean
+CHES,2026-04-25,clean
+CHES,2026-04-26,clean
+CHES,2026-04-27,clean
+CHES,2026-04-28,clean
+CHES,2026-04-29,clean
+CHES,2026-04-30,clean
+CHES,2026-05-01,clean
+CHES,2026-05-02,clean
+CHES,2026-05-03,clean
+CHES,2026-05-04,clean
+CHES,2026-05-05,clean
+CHES,2026-05-06,clean
+CHES,2026-05-07,clean
+CHES,2026-05-08,clean
+CHES,2026-05-09,clean
+CHES,2026-05-10,clean
+CHES,2026-05-11,clean
+CHES,2026-05-12,clean
+CHES,2026-05-13,clean
+CHES,2026-05-14,clean
+CHES,2026-05-15,clean
+CHES,2026-05-16,clean
+CHES,2026-05-17,clean
+CHES,2026-05-18,clean
+CHES,2026-05-19,clean
+CHES,2026-05-20,clean
+CHES,2026-05-21,clean
+CHES,2026-05-22,clean
+CHES,2026-05-23,clean
+CHES,2026-05-24,clean
+CHES,2026-05-25,clean
+CHES,2026-05-26,clean
+CHES,2026-05-27,clean
+CHES,2026-05-28,clean
+CHES,2026-05-29,clean
+CHES,2026-05-30,clean
+CHES,2026-05-31,clean
+DELB,2025-10-01,not confirmed
+DELB,2025-10-02,not confirmed
+DELB,2025-10-03,not confirmed
+DELB,2025-10-04,not confirmed
+DELB,2025-10-05,not confirmed
+DELB,2025-10-06,not confirmed
+DELB,2025-10-07,not confirmed
+DELB,2025-10-08,not confirmed
+DELB,2025-10-09,not confirmed
+DELB,2025-10-10,not confirmed
+DELB,2025-10-11,not confirmed
+DELB,2025-10-12,clean
+DELB,2025-10-13,clean
+DELB,2025-10-14,clean
+DELB,2025-10-15,clean
+DELB,2025-10-16,clean
+DELB,2025-10-17,clean
+DELB,2025-10-18,clean
+DELB,2025-10-19,clean
+DELB,2025-10-20,clean
+DELB,2025-10-21,clean
+DELB,2025-10-22,clean
+DELB,2025-10-23,clean
+DELB,2025-10-24,clean
+DELB,2025-10-25,clean
+DELB,2025-10-26,excluded counting from effective date only
+DELB,2025-10-27,excluded
+DELB,2025-10-28,excluded
+DELB,2025-10-29,excluded
+DELB,2025-10-30,excluded
+DELB,2025-10-31,excluded
+DELB,2025-11-01,excluded
+DELB,2025-11-02,excluded
+DELB,2025-11-03,excluded
+DELB,2025-11-04,excluded
+DELB,2025-11-05,excluded
+DELB,2025-11-06,excluded
+DELB,2025-11-07,excluded
+DELB,2025-11-08,excluded
+DELB,2025-11-09,excluded
+DELB,2025-11-10,excluded
+DELB,2025-11-11,excluded
+DELB,2025-11-12,excluded
+DELB,2025-11-13,excluded
+DELB,2025-11-14,excluded
+DELB,2025-11-15,excluded
+DELB,2025-11-16,excluded
+DELB,2025-11-17,excluded
+DELB,2025-11-18,excluded
+DELB,2025-11-19,excluded
+DELB,2025-11-20,excluded
+DELB,2025-11-21,not confirmed
+DELB,2025-11-22,not confirmed
+DELB,2025-11-23,not confirmed
+DELB,2025-11-24,not confirmed
+DELB,2025-11-25,not confirmed
+DELB,2025-11-26,not confirmed
+DELB,2025-11-27,not confirmed
+DELB,2025-11-28,not confirmed
+DELB,2025-11-29,not confirmed
+DELB,2025-11-30,not confirmed
+DELB,2025-12-01,not confirmed
+DELB,2025-12-02,not confirmed
+DELB,2025-12-03,not confirmed
+DELB,2025-12-04,not confirmed
+DELB,2025-12-05,excluded counting from effective date only
+DELB,2025-12-06,excluded counting from effective date only
+DELB,2025-12-07,excluded
+DELB,2025-12-08,excluded
+DELB,2025-12-09,excluded
+DELB,2025-12-10,excluded
+DELB,2025-12-11,excluded
+DELB,2025-12-12,excluded
+DELB,2025-12-13,excluded
+DELB,2025-12-14,excluded
+DELB,2025-12-15,excluded
+DELB,2025-12-16,excluded
+DELB,2025-12-17,excluded
+DELB,2025-12-18,excluded
+DELB,2025-12-19,excluded
+DELB,2025-12-20,excluded
+DELB,2025-12-21,excluded
+DELB,2025-12-22,excluded
+DELB,2025-12-23,excluded
+DELB,2025-12-24,excluded
+DELB,2025-12-25,excluded
+DELB,2025-12-26,excluded
+DELB,2025-12-27,excluded
+DELB,2025-12-28,excluded
+DELB,2025-12-29,excluded
+DELB,2025-12-30,excluded
+DELB,2025-12-31,excluded
+DELB,2026-01-01,clean
+DELB,2026-01-02,clean
+DELB,2026-01-03,excluded
+DELB,2026-01-04,excluded
+DELB,2026-01-05,excluded
+DELB,2026-01-06,excluded
+DELB,2026-01-07,excluded
+DELB,2026-01-08,excluded
+DELB,2026-01-09,excluded
+DELB,2026-01-10,excluded
+DELB,2026-01-11,excluded
+DELB,2026-01-12,excluded
+DELB,2026-01-13,excluded
+DELB,2026-01-14,excluded
+DELB,2026-01-15,excluded
+DELB,2026-01-16,excluded
+DELB,2026-01-17,excluded
+DELB,2026-01-18,excluded
+DELB,2026-01-19,excluded
+DELB,2026-01-20,excluded
+DELB,2026-01-21,excluded
+DELB,2026-01-22,excluded
+DELB,2026-01-23,excluded
+DELB,2026-01-24,excluded
+DELB,2026-01-25,excluded
+DELB,2026-01-26,excluded
+DELB,2026-01-27,excluded
+DELB,2026-01-28,excluded
+DELB,2026-01-29,excluded
+DELB,2026-01-30,clean
+DELB,2026-01-31,clean
+DELB,2026-02-01,clean
+DELB,2026-02-02,excluded
+DELB,2026-02-03,excluded
+DELB,2026-02-04,excluded
+DELB,2026-02-05,excluded
+DELB,2026-02-06,excluded
+DELB,2026-02-07,excluded
+DELB,2026-02-08,excluded
+DELB,2026-02-09,excluded
+DELB,2026-02-10,excluded
+DELB,2026-02-11,excluded
+DELB,2026-02-12,excluded
+DELB,2026-02-13,excluded
+DELB,2026-02-14,excluded
+DELB,2026-02-15,excluded
+DELB,2026-02-16,excluded
+DELB,2026-02-17,excluded
+DELB,2026-02-18,excluded
+DELB,2026-02-19,excluded
+DELB,2026-02-20,excluded
+DELB,2026-02-21,excluded
+DELB,2026-02-22,excluded
+DELB,2026-02-23,excluded
+DELB,2026-02-24,excluded
+DELB,2026-02-25,excluded
+DELB,2026-02-26,excluded
+DELB,2026-02-27,excluded
+DELB,2026-02-28,excluded
+DELB,2026-03-01,excluded
+DELB,2026-03-02,excluded
+DELB,2026-03-03,excluded
+DELB,2026-03-04,excluded
+DELB,2026-03-05,clean
+DELB,2026-03-06,clean
+DELB,2026-03-07,clean
+DELB,2026-03-08,excluded
+DELB,2026-03-09,excluded
+DELB,2026-03-10,excluded
+DELB,2026-03-11,excluded
+DELB,2026-03-12,excluded
+DELB,2026-03-13,excluded
+DELB,2026-03-14,excluded
+DELB,2026-03-15,excluded
+DELB,2026-03-16,excluded
+DELB,2026-03-17,excluded
+DELB,2026-03-18,excluded
+DELB,2026-03-19,excluded
+DELB,2026-03-20,excluded
+DELB,2026-03-21,excluded
+DELB,2026-03-22,excluded
+DELB,2026-03-23,excluded
+DELB,2026-03-24,clean
+DELB,2026-03-25,clean
+DELB,2026-03-26,clean
+DELB,2026-03-27,clean
+DELB,2026-03-28,excluded counting from effective date only
+DELB,2026-03-29,excluded counting from effective date only
+DELB,2026-03-30,excluded
+DELB,2026-03-31,excluded
+DELB,2026-04-01,excluded
+DELB,2026-04-02,excluded
+DELB,2026-04-03,excluded
+DELB,2026-04-04,excluded
+DELB,2026-04-05,excluded
+DELB,2026-04-06,excluded
+DELB,2026-04-07,excluded
+DELB,2026-04-08,excluded
+DELB,2026-04-09,excluded
+DELB,2026-04-10,excluded
+DELB,2026-04-11,excluded
+DELB,2026-04-12,excluded
+DELB,2026-04-13,clean
+DELB,2026-04-14,clean
+DELB,2026-04-15,clean
+DELB,2026-04-16,clean
+DELB,2026-04-17,clean
+DELB,2026-04-18,clean
+DELB,2026-04-19,clean
+DELB,2026-04-20,clean
+DELB,2026-04-21,clean
+DELB,2026-04-22,clean
+DELB,2026-04-23,clean
+DELB,2026-04-24,clean
+DELB,2026-04-25,clean
+DELB,2026-04-26,clean
+DELB,2026-04-27,clean
+DELB,2026-04-28,clean
+DELB,2026-04-29,clean
+DELB,2026-04-30,clean
+DELB,2026-05-01,clean
+DELB,2026-05-02,clean
+DELB,2026-05-03,clean
+DELB,2026-05-04,clean
+DELB,2026-05-05,clean
+DELB,2026-05-06,clean
+DELB,2026-05-07,clean
+DELB,2026-05-08,clean
+DELB,2026-05-09,clean
+DELB,2026-05-10,clean
+DELB,2026-05-11,clean
+DELB,2026-05-12,clean
+DELB,2026-05-13,clean
+DELB,2026-05-14,clean
+DELB,2026-05-15,clean
+DELB,2026-05-16,clean
+DELB,2026-05-17,clean
+DELB,2026-05-18,clean
+DELB,2026-05-19,clean
+DELB,2026-05-20,clean
+DELB,2026-05-21,clean
+DELB,2026-05-22,clean
+DELB,2026-05-23,clean
+DELB,2026-05-24,clean
+DELB,2026-05-25,clean
+DELB,2026-05-26,clean
+DELB,2026-05-27,clean
+DELB,2026-05-28,clean
+DELB,2026-05-29,clean
+DELB,2026-05-30,clean
+DELB,2026-05-31,clean
+NYNJ,2025-10-01,not confirmed
+NYNJ,2025-10-02,not confirmed
+NYNJ,2025-10-03,not confirmed
+NYNJ,2025-10-04,not confirmed
+NYNJ,2025-10-05,not confirmed
+NYNJ,2025-10-06,not confirmed
+NYNJ,2025-10-07,not confirmed
+NYNJ,2025-10-08,not confirmed
+NYNJ,2025-10-09,not confirmed
+NYNJ,2025-10-10,not confirmed
+NYNJ,2025-10-11,not confirmed
+NYNJ,2025-10-12,clean
+NYNJ,2025-10-13,clean
+NYNJ,2025-10-14,clean
+NYNJ,2025-10-15,clean
+NYNJ,2025-10-16,clean
+NYNJ,2025-10-17,clean
+NYNJ,2025-10-18,clean
+NYNJ,2025-10-19,clean
+NYNJ,2025-10-20,clean
+NYNJ,2025-10-21,clean
+NYNJ,2025-10-22,clean
+NYNJ,2025-10-23,clean
+NYNJ,2025-10-24,clean
+NYNJ,2025-10-25,clean
+NYNJ,2025-10-26,clean
+NYNJ,2025-10-27,clean
+NYNJ,2025-10-28,clean
+NYNJ,2025-10-29,clean
+NYNJ,2025-10-30,clean
+NYNJ,2025-10-31,clean
+NYNJ,2025-11-01,clean
+NYNJ,2025-11-02,clean
+NYNJ,2025-11-03,clean
+NYNJ,2025-11-04,clean
+NYNJ,2025-11-05,clean
+NYNJ,2025-11-06,clean
+NYNJ,2025-11-07,clean
+NYNJ,2025-11-08,clean
+NYNJ,2025-11-09,clean
+NYNJ,2025-11-10,clean
+NYNJ,2025-11-11,clean
+NYNJ,2025-11-12,clean
+NYNJ,2025-11-13,clean
+NYNJ,2025-11-14,not confirmed
+NYNJ,2025-11-15,not confirmed
+NYNJ,2025-11-16,not confirmed
+NYNJ,2025-11-17,not confirmed
+NYNJ,2025-11-18,not confirmed
+NYNJ,2025-11-19,not confirmed
+NYNJ,2025-11-20,not confirmed
+NYNJ,2025-11-21,not confirmed
+NYNJ,2025-11-22,not confirmed
+NYNJ,2025-11-23,not confirmed
+NYNJ,2025-11-24,not confirmed
+NYNJ,2025-11-25,not confirmed
+NYNJ,2025-11-26,not confirmed
+NYNJ,2025-11-27,not confirmed
+NYNJ,2025-11-28,not confirmed
+NYNJ,2025-11-29,not confirmed
+NYNJ,2025-11-30,not confirmed
+NYNJ,2025-12-01,not confirmed
+NYNJ,2025-12-02,not confirmed
+NYNJ,2025-12-03,not confirmed
+NYNJ,2025-12-04,not confirmed
+NYNJ,2025-12-05,not confirmed
+NYNJ,2025-12-06,not confirmed
+NYNJ,2025-12-07,clean
+NYNJ,2025-12-08,clean
+NYNJ,2025-12-09,clean
+NYNJ,2025-12-10,clean
+NYNJ,2025-12-11,clean
+NYNJ,2025-12-12,clean
+NYNJ,2025-12-13,clean
+NYNJ,2025-12-14,clean
+NYNJ,2025-12-15,clean
+NYNJ,2025-12-16,clean
+NYNJ,2025-12-17,clean
+NYNJ,2025-12-18,clean
+NYNJ,2025-12-19,clean
+NYNJ,2025-12-20,clean
+NYNJ,2025-12-21,clean
+NYNJ,2025-12-22,clean
+NYNJ,2025-12-23,clean
+NYNJ,2025-12-24,clean
+NYNJ,2025-12-25,clean
+NYNJ,2025-12-26,clean
+NYNJ,2025-12-27,clean
+NYNJ,2025-12-28,clean
+NYNJ,2025-12-29,clean
+NYNJ,2025-12-30,clean
+NYNJ,2025-12-31,clean
+NYNJ,2026-01-01,clean
+NYNJ,2026-01-02,clean
+NYNJ,2026-01-03,clean
+NYNJ,2026-01-04,clean
+NYNJ,2026-01-05,clean
+NYNJ,2026-01-06,clean
+NYNJ,2026-01-07,clean
+NYNJ,2026-01-08,clean
+NYNJ,2026-01-09,clean
+NYNJ,2026-01-10,clean
+NYNJ,2026-01-11,clean
+NYNJ,2026-01-12,clean
+NYNJ,2026-01-13,clean
+NYNJ,2026-01-14,clean
+NYNJ,2026-01-15,clean
+NYNJ,2026-01-16,clean
+NYNJ,2026-01-17,clean
+NYNJ,2026-01-18,clean
+NYNJ,2026-01-19,clean
+NYNJ,2026-01-20,clean
+NYNJ,2026-01-21,clean
+NYNJ,2026-01-22,clean
+NYNJ,2026-01-23,clean
+NYNJ,2026-01-24,clean
+NYNJ,2026-01-25,clean
+NYNJ,2026-01-26,clean
+NYNJ,2026-01-27,clean
+NYNJ,2026-01-28,clean
+NYNJ,2026-01-29,clean
+NYNJ,2026-01-30,clean
+NYNJ,2026-01-31,clean
+NYNJ,2026-02-01,clean
+NYNJ,2026-02-02,clean
+NYNJ,2026-02-03,clean
+NYNJ,2026-02-04,clean
+NYNJ,2026-02-05,clean
+NYNJ,2026-02-06,clean
+NYNJ,2026-02-07,clean
+NYNJ,2026-02-08,clean
+NYNJ,2026-02-09,clean
+NYNJ,2026-02-10,clean
+NYNJ,2026-02-11,clean
+NYNJ,2026-02-12,clean
+NYNJ,2026-02-13,clean
+NYNJ,2026-02-14,clean
+NYNJ,2026-02-15,clean
+NYNJ,2026-02-16,clean
+NYNJ,2026-02-17,clean
+NYNJ,2026-02-18,clean
+NYNJ,2026-02-19,excluded counting from effective date only
+NYNJ,2026-02-20,excluded
+NYNJ,2026-02-21,excluded
+NYNJ,2026-02-22,excluded
+NYNJ,2026-02-23,excluded
+NYNJ,2026-02-24,excluded
+NYNJ,2026-02-25,excluded
+NYNJ,2026-02-26,excluded
+NYNJ,2026-02-27,excluded
+NYNJ,2026-02-28,excluded
+NYNJ,2026-03-01,excluded
+NYNJ,2026-03-02,excluded
+NYNJ,2026-03-03,excluded
+NYNJ,2026-03-04,excluded
+NYNJ,2026-03-05,excluded
+NYNJ,2026-03-06,excluded
+NYNJ,2026-03-07,clean
+NYNJ,2026-03-08,clean
+NYNJ,2026-03-09,clean
+NYNJ,2026-03-10,clean
+NYNJ,2026-03-11,clean
+NYNJ,2026-03-12,clean
+NYNJ,2026-03-13,clean
+NYNJ,2026-03-14,clean
+NYNJ,2026-03-15,clean
+NYNJ,2026-03-16,clean
+NYNJ,2026-03-17,clean
+NYNJ,2026-03-18,clean
+NYNJ,2026-03-19,clean
+NYNJ,2026-03-20,clean
+NYNJ,2026-03-21,clean
+NYNJ,2026-03-22,clean
+NYNJ,2026-03-23,clean
+NYNJ,2026-03-24,clean
+NYNJ,2026-03-25,clean
+NYNJ,2026-03-26,clean
+NYNJ,2026-03-27,clean
+NYNJ,2026-03-28,clean
+NYNJ,2026-03-29,clean
+NYNJ,2026-03-30,clean
+NYNJ,2026-03-31,clean
+NYNJ,2026-04-01,clean
+NYNJ,2026-04-02,clean
+NYNJ,2026-04-03,clean
+NYNJ,2026-04-04,clean
+NYNJ,2026-04-05,clean
+NYNJ,2026-04-06,clean
+NYNJ,2026-04-07,clean
+NYNJ,2026-04-08,clean
+NYNJ,2026-04-09,clean
+NYNJ,2026-04-10,clean
+NYNJ,2026-04-11,clean
+NYNJ,2026-04-12,clean
+NYNJ,2026-04-13,clean
+NYNJ,2026-04-14,clean
+NYNJ,2026-04-15,clean
+NYNJ,2026-04-16,clean
+NYNJ,2026-04-17,clean
+NYNJ,2026-04-18,clean
+NYNJ,2026-04-19,clean
+NYNJ,2026-04-20,clean
+NYNJ,2026-04-21,clean
+NYNJ,2026-04-22,clean
+NYNJ,2026-04-23,clean
+NYNJ,2026-04-24,clean
+NYNJ,2026-04-25,clean
+NYNJ,2026-04-26,clean
+NYNJ,2026-04-27,clean
+NYNJ,2026-04-28,clean
+NYNJ,2026-04-29,clean
+NYNJ,2026-04-30,clean
+NYNJ,2026-05-01,clean
+NYNJ,2026-05-02,clean
+NYNJ,2026-05-03,clean
+NYNJ,2026-05-04,clean
+NYNJ,2026-05-05,clean
+NYNJ,2026-05-06,clean
+NYNJ,2026-05-07,clean
+NYNJ,2026-05-08,clean
+NYNJ,2026-05-09,clean
+NYNJ,2026-05-10,clean
+NYNJ,2026-05-11,clean
+NYNJ,2026-05-12,clean
+NYNJ,2026-05-13,clean
+NYNJ,2026-05-14,clean
+NYNJ,2026-05-15,clean
+NYNJ,2026-05-16,clean
+NYNJ,2026-05-17,clean
+NYNJ,2026-05-18,clean
+NYNJ,2026-05-19,clean
+NYNJ,2026-05-20,clean
+NYNJ,2026-05-21,clean
+NYNJ,2026-05-22,clean
+NYNJ,2026-05-23,clean
+NYNJ,2026-05-24,clean
+NYNJ,2026-05-25,clean
+NYNJ,2026-05-26,clean
+NYNJ,2026-05-27,clean
+NYNJ,2026-05-28,clean
+NYNJ,2026-05-29,clean
+NYNJ,2026-05-30,clean
+NYNJ,2026-05-31,clean
+MORE,2025-10-01,not confirmed
+MORE,2025-10-02,not confirmed
+MORE,2025-10-03,not confirmed
+MORE,2025-10-04,not confirmed
+MORE,2025-10-05,not confirmed
+MORE,2025-10-06,not confirmed
+MORE,2025-10-07,not confirmed
+MORE,2025-10-08,not confirmed
+MORE,2025-10-09,not confirmed
+MORE,2025-10-10,not confirmed
+MORE,2025-10-11,not confirmed
+MORE,2025-10-12,clean
+MORE,2025-10-13,clean
+MORE,2025-10-14,clean
+MORE,2025-10-15,clean
+MORE,2025-10-16,clean
+MORE,2025-10-17,clean
+MORE,2025-10-18,clean
+MORE,2025-10-19,clean
+MORE,2025-10-20,clean
+MORE,2025-10-21,clean
+MORE,2025-10-22,clean
+MORE,2025-10-23,clean
+MORE,2025-10-24,clean
+MORE,2025-10-25,clean
+MORE,2025-10-26,clean
+MORE,2025-10-27,clean
+MORE,2025-10-28,clean
+MORE,2025-10-29,clean
+MORE,2025-10-30,clean
+MORE,2025-10-31,clean
+MORE,2025-11-01,clean
+MORE,2025-11-02,clean
+MORE,2025-11-03,clean
+MORE,2025-11-04,clean
+MORE,2025-11-05,clean
+MORE,2025-11-06,clean
+MORE,2025-11-07,clean
+MORE,2025-11-08,clean
+MORE,2025-11-09,clean
+MORE,2025-11-10,clean
+MORE,2025-11-11,clean
+MORE,2025-11-12,clean
+MORE,2025-11-13,clean
+MORE,2025-11-14,not confirmed
+MORE,2025-11-15,not confirmed
+MORE,2025-11-16,not confirmed
+MORE,2025-11-17,not confirmed
+MORE,2025-11-18,not confirmed
+MORE,2025-11-19,not confirmed
+MORE,2025-11-20,not confirmed
+MORE,2025-11-21,not confirmed
+MORE,2025-11-22,not confirmed
+MORE,2025-11-23,not confirmed
+MORE,2025-11-24,not confirmed
+MORE,2025-11-25,not confirmed
+MORE,2025-11-26,not confirmed
+MORE,2025-11-27,not confirmed
+MORE,2025-11-28,not confirmed
+MORE,2025-11-29,not confirmed
+MORE,2025-11-30,not confirmed
+MORE,2025-12-01,not confirmed
+MORE,2025-12-02,not confirmed
+MORE,2025-12-03,not confirmed
+MORE,2025-12-04,not confirmed
+MORE,2025-12-05,not confirmed
+MORE,2025-12-06,not confirmed
+MORE,2025-12-07,clean
+MORE,2025-12-08,clean
+MORE,2025-12-09,clean
+MORE,2025-12-10,clean
+MORE,2025-12-11,clean
+MORE,2025-12-12,clean
+MORE,2025-12-13,clean
+MORE,2025-12-14,clean
+MORE,2025-12-15,clean
+MORE,2025-12-16,clean
+MORE,2025-12-17,clean
+MORE,2025-12-18,clean
+MORE,2025-12-19,clean
+MORE,2025-12-20,clean
+MORE,2025-12-21,clean
+MORE,2025-12-22,clean
+MORE,2025-12-23,clean
+MORE,2025-12-24,clean
+MORE,2025-12-25,clean
+MORE,2025-12-26,clean
+MORE,2025-12-27,clean
+MORE,2025-12-28,clean
+MORE,2025-12-29,clean
+MORE,2025-12-30,clean
+MORE,2025-12-31,clean
+MORE,2026-01-01,clean
+MORE,2026-01-02,clean
+MORE,2026-01-03,clean
+MORE,2026-01-04,clean
+MORE,2026-01-05,clean
+MORE,2026-01-06,clean
+MORE,2026-01-07,clean
+MORE,2026-01-08,clean
+MORE,2026-01-09,clean
+MORE,2026-01-10,clean
+MORE,2026-01-11,clean
+MORE,2026-01-12,clean
+MORE,2026-01-13,clean
+MORE,2026-01-14,clean
+MORE,2026-01-15,clean
+MORE,2026-01-16,clean
+MORE,2026-01-17,clean
+MORE,2026-01-18,clean
+MORE,2026-01-19,clean
+MORE,2026-01-20,clean
+MORE,2026-01-21,clean
+MORE,2026-01-22,clean
+MORE,2026-01-23,clean
+MORE,2026-01-24,clean
+MORE,2026-01-25,clean
+MORE,2026-01-26,clean
+MORE,2026-01-27,clean
+MORE,2026-01-28,clean
+MORE,2026-01-29,clean
+MORE,2026-01-30,clean
+MORE,2026-01-31,clean
+MORE,2026-02-01,clean
+MORE,2026-02-02,clean
+MORE,2026-02-03,clean
+MORE,2026-02-04,clean
+MORE,2026-02-05,clean
+MORE,2026-02-06,clean
+MORE,2026-02-07,clean
+MORE,2026-02-08,clean
+MORE,2026-02-09,clean
+MORE,2026-02-10,clean
+MORE,2026-02-11,clean
+MORE,2026-02-12,clean
+MORE,2026-02-13,clean
+MORE,2026-02-14,clean
+MORE,2026-02-15,clean
+MORE,2026-02-16,clean
+MORE,2026-02-17,clean
+MORE,2026-02-18,clean
+MORE,2026-02-19,clean
+MORE,2026-02-20,clean
+MORE,2026-02-21,clean
+MORE,2026-02-22,clean
+MORE,2026-02-23,clean
+MORE,2026-02-24,clean
+MORE,2026-02-25,clean
+MORE,2026-02-26,clean
+MORE,2026-02-27,clean
+MORE,2026-02-28,clean
+MORE,2026-03-01,clean
+MORE,2026-03-02,clean
+MORE,2026-03-03,clean
+MORE,2026-03-04,clean
+MORE,2026-03-05,clean
+MORE,2026-03-06,clean
+MORE,2026-03-07,clean
+MORE,2026-03-08,clean
+MORE,2026-03-09,clean
+MORE,2026-03-10,clean
+MORE,2026-03-11,clean
+MORE,2026-03-12,clean
+MORE,2026-03-13,clean
+MORE,2026-03-14,clean
+MORE,2026-03-15,clean
+MORE,2026-03-16,clean
+MORE,2026-03-17,clean
+MORE,2026-03-18,clean
+MORE,2026-03-19,clean
+MORE,2026-03-20,clean
+MORE,2026-03-21,clean
+MORE,2026-03-22,clean
+MORE,2026-03-23,clean
+MORE,2026-03-24,clean
+MORE,2026-03-25,clean
+MORE,2026-03-26,clean
+MORE,2026-03-27,clean
+MORE,2026-03-28,clean
+MORE,2026-03-29,clean
+MORE,2026-03-30,clean
+MORE,2026-03-31,clean
+MORE,2026-04-01,clean
+MORE,2026-04-02,clean
+MORE,2026-04-03,clean
+MORE,2026-04-04,clean
+MORE,2026-04-05,clean
+MORE,2026-04-06,clean
+MORE,2026-04-07,clean
+MORE,2026-04-08,clean
+MORE,2026-04-09,clean
+MORE,2026-04-10,clean
+MORE,2026-04-11,clean
+MORE,2026-04-12,clean
+MORE,2026-04-13,clean
+MORE,2026-04-14,clean
+MORE,2026-04-15,clean
+MORE,2026-04-16,clean
+MORE,2026-04-17,clean
+MORE,2026-04-18,clean
+MORE,2026-04-19,clean
+MORE,2026-04-20,clean
+MORE,2026-04-21,clean
+MORE,2026-04-22,clean
+MORE,2026-04-23,clean
+MORE,2026-04-24,clean
+MORE,2026-04-25,clean
+MORE,2026-04-26,clean
+MORE,2026-04-27,clean
+MORE,2026-04-28,clean
+MORE,2026-04-29,clean
+MORE,2026-04-30,clean
+MORE,2026-05-01,clean
+MORE,2026-05-02,clean
+MORE,2026-05-03,clean
+MORE,2026-05-04,clean
+MORE,2026-05-05,clean
+MORE,2026-05-06,clean
+MORE,2026-05-07,clean
+MORE,2026-05-08,clean
+MORE,2026-05-09,clean
+MORE,2026-05-10,clean
+MORE,2026-05-11,clean
+MORE,2026-05-12,clean
+MORE,2026-05-13,clean
+MORE,2026-05-14,clean
+MORE,2026-05-15,clean
+MORE,2026-05-16,clean
+MORE,2026-05-17,clean
+MORE,2026-05-18,clean
+MORE,2026-05-19,clean
+MORE,2026-05-20,clean
+MORE,2026-05-21,clean
+MORE,2026-05-22,clean
+MORE,2026-05-23,clean
+MORE,2026-05-24,clean
+MORE,2026-05-25,clean
+MORE,2026-05-26,clean
+MORE,2026-05-27,clean
+MORE,2026-05-28,clean
+MORE,2026-05-29,clean
+MORE,2026-05-30,clean
+MORE,2026-05-31,clean
