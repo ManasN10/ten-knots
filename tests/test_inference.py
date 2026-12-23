@@ -4,6 +4,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
+from tenknots import inference
 from tenknots.inference import estimate, gate
 
 
@@ -76,3 +77,8 @@ def test_excluded_days_are_dropped():
     full = estimate(x, windows=("on_switch", "off_switch"))
     cut = estimate(x, windows=("on_switch", "off_switch"), exclude=pd.date_range("2026-04-05", "2026-04-20"))
     assert full["days"] - cut["days"] == 16
+
+
+def test_slow_crawl_is_under_2_knots_in_either_band():
+    x = pd.DataFrame({"in_elapsed_minutes_per_20nm": [600, 601, 120], "out_elapsed_minutes_per_20nm": [120, 120, 601]})
+    assert inference.slow_crawl(x).tolist() == [False, True, True]

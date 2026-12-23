@@ -9,6 +9,16 @@ A "window" is the run of days around one switch:
 import numpy as np
 import pandas as pd
 
+# A crossing under 2 knots on average in either band (20 nm in over 600 minutes) is a crawl. Same rule as
+# dbt's is_slow_crawl. Kept in the data; the season estimate leaves crawls out (DESIGN.md amendment), and the
+# first window's published estimate is unchanged (it kept them).
+SLOW_CRAWL_MINUTES = 600
+
+
+def slow_crawl(x, outcome="elapsed_minutes_per_20nm"):
+    return (x["in_" + outcome] > SLOW_CRAWL_MINUTES) | (x["out_" + outcome] > SLOW_CRAWL_MINUTES)
+
+
 WINDOWS = {
     "on_switch": ("2025-10-01", "2025-11-08"),
     "off_switch": ("2026-04-01", "2026-05-31"),

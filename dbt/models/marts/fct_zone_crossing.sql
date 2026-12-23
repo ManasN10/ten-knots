@@ -1,4 +1,5 @@
--- One crossing, with whether an announced voluntary slow zone covered that port's outside band that day.
+-- One crossing, with whether an announced voluntary slow zone covered that port's outside band that day,
+-- and whether it crawled (under 2 knots on average in either band).
 WITH slow_days AS (
   SELECT DISTINCT p.zone_id, CAST(d AS DATE) AS local_date
   FROM {{ ref('stg_slow_zone_port') }} p
@@ -20,6 +21,8 @@ SELECT
   c.rule_on,
   c.near_switch,
   s.local_date IS NOT NULL AS is_slow_zone_day,
+  COALESCE(c.in_minutes_per_20nm > {{ var('slow_crawl_minutes') }}
+    OR c.out_minutes_per_20nm > {{ var('slow_crawl_minutes') }}, FALSE) AS is_slow_crawl,
   c.stopped_minutes,
   c.in_knots,
   c.in_knots_by_distance,
