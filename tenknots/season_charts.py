@@ -113,15 +113,15 @@ def day_by_day() -> dict:
 
 
 NAMES = {
-    ("estimate", "main", "CHES", True): "April-May 2026 (main)",
-    ("estimate", "main", "CHES", False): "April-May 2026, no 5-knot rule",
-    ("estimate", "pooled", "CHES", True): "Both windows pooled",
-    ("estimate", "on_switch", "CHES", True): "Oct-Nov 2025, new rules",
-    ("estimate", "april_may_2024", "CHES", True): "April-May 2024",
-    ("estimate", "april_may_both_years", "CHES", True): "April-May 2024 and 2026",
-    ("other_port", "main", "NYNJ", True): "New York, April-May",
-    ("other_port", "main", "DELB", True): "Delaware Bay, April-May",
-    ("container_ships", "main", "CHES", True): "Container ships, April-May (exploratory)",
+    ("estimate", "main", "CHES", True): "Spring 2026 (main)",
+    ("estimate", "main", "CHES", False): "Spring 2026, without the 5-knot rule",
+    ("estimate", "pooled", "CHES", True): "Fall 2025 and spring 2026, pooled",
+    ("estimate", "on_switch", "CHES", True): "Fall 2025, with the season's rules",
+    ("estimate", "april_may_2024", "CHES", True): "Spring 2024 alone",
+    ("estimate", "april_may_both_years", "CHES", True): "Spring 2024 and spring 2026, pooled",
+    ("other_port", "main", "NYNJ", True): "New York, spring 2026",
+    ("other_port", "main", "DELB", True): "Delaware Bay, spring 2026",
+    ("container_ships", "main", "CHES", True): "Container ships, spring 2026 (exploratory)",
 }
 
 
@@ -129,7 +129,7 @@ def all_results(first_window: dict) -> dict:
     e = json.loads((ROOT / "data" / "gold" / "season_effects.json").read_text())["effects"]
     rows = [(NAMES[k], r) for r in e if (k := (r["name"], r["spec"], r["zone"], r["five_knot_rule"])) in NAMES]
     rows = [(n, r) for n, r in rows if r["effect"] is not None]
-    rows.insert(4, ("Oct-Nov 2025, as published", first_window))
+    rows.insert(4, ("Fall 2025, as first published", first_window))
     rows = rows[::-1]
     fig, ax = plt.subplots(figsize=(7.5, 1.4 + 0.42 * len(rows)))
     y = np.arange(len(rows))

@@ -63,17 +63,18 @@ def render() -> str:
     onsw = find(e, "estimate", "on_switch")
     check = find(e, "switch_check_under_5_knots_outside", rule=False)
     f = s["fake_switches"]
-    rows = [("April-May 2026, Chesapeake (main)", main), ("Same, without the 5-knot rule", nofive),
-            ("Both windows pooled", pooled), ("October-November 2025, new rules", onsw),
-            ("October-November 2025, as published", first)]  # fmt: skip
-    for spec, label in [("april_may_2024", "April-May 2024"), ("april_may_both_years", "April-May 2024 and 2026")]:
+    rows = [("Spring 2026, Chesapeake (main result)", main), ("Spring 2026, without the 5-knot rule", nofive),
+            ("Fall 2025 and spring 2026, pooled", pooled), ("Fall 2025, with the season's rules", onsw),
+            ("Fall 2025, as first published", first)]  # fmt: skip
+    for spec, label in [("april_may_2024", "Spring 2024 alone"),
+                        ("april_may_both_years", "Spring 2024 and spring 2026, pooled")]:  # fmt: skip
         r = [x for x in e if x["name"] == "estimate" and x["spec"] == spec and x["five_knot_rule"]]
         rows += [(label, r[0])] if r else []
-    for z, label in [("NYNJ", "New York, April-May"), ("DELB", "Delaware Bay, April-May"),
-                     ("MORE", "Morehead City, April-May")]:  # fmt: skip
+    for z, label in [("NYNJ", "New York, spring 2026"), ("DELB", "Delaware Bay, spring 2026"),
+                     ("MORE", "Morehead City, spring 2026")]:  # fmt: skip
         rows.append((label, find(e, "other_port", zone=z)))
     jump = [x for x in e if x["name"] == "other_port_no_position_jumps" and x["zone"] == "NYNJ"]
-    extra = {"New York, April-May": f"; {ci(jump[0])} without its one position jump" if jump else ""}
+    extra = {"New York, spring 2026": f"; {ci(jump[0])} without its one position jump" if jump else ""}
     table = "".join(f"<tr><td>{html.escape(n)}</td><td class=n>{ci(r)}{extra.get(n, '')}</td></tr>" for n, r in rows)
     sp, sd = c["speed_spread"], c["speed_distance"]
     y24, both = find(e, "estimate", "april_may_2024"), find(e, "estimate", "april_may_both_years")
@@ -82,20 +83,22 @@ def render() -> str:
     p = [
         "<!doctype html><html lang=en><meta charset=utf-8>",
         "<meta name=viewport content='width=device-width,initial-scale=1'>",
-        "<title>Ten Knots: what the 10-knot rule costs cargo ships in time</title>",
+        "<title>Ten Knots: what the seasonal 10-knot rule costs cargo ships in time at the Chesapeake entrance</title>",
         f"<style>{CSS}</style>",
         "<h1>Ten Knots: what the seasonal 10-knot rule costs cargo ships in time at the Chesapeake entrance</h1>",
         f"<p class=lead>With the rule on, cargo ships took <b>{fmt(main['effect'])} more minutes per 20 nautical "
         f"miles</b> inside the zone than just outside it (95% interval {fmt(main['low'])} to {fmt(main['high'])}), "
         "measured as the rule switched off on May 1, 2026.</p>",
-        f"<p><b>Beside it, spring 2024:</b> the same switch-off a year earlier gives {ci(y24)} alone, and "
-        f"{ci(both)} pooled with 2026. The 2024 window alone is weak: voluntary slow zones off the Chesapeake took "
-        f"out {ext['slow_zone_days_left_out']} of its {ext['days_in_window']} days ({runs}), so the days next to the "
-        f"switch are missing and it could detect only {fmt(gate['april_may_2024']['detectable'])} minutes, against "
-        f"{fmt(gate['main']['detectable'])} for 2026.</p>",
-        f"<p class=muted>The switch-on in November 2025 gave {fmt(first['effect'])} minutes ({fmt(first['low'])} to "
-        f"{fmt(first['high'])}), published earlier as a description only. A 2020 government study of 2017 data "
-        "implies about 33.</p>",
+        f"<p>The same switch-off a year earlier, in spring 2024, gives {ci(y24)}, but that estimate is weak. "
+        f"Voluntary slow zones off the Chesapeake took out {ext['slow_zone_days_left_out']} of its "
+        f"{ext['days_in_window']} days ({runs}), including the days on either side of the switch. With so few days "
+        f"left, it would reliably notice an effect (8 times out of 10) only if the effect were "
+        f"{fmt(gate['april_may_2024']['detectable'])} minutes or more; spring 2026 can notice one as small as "
+        f"{fmt(gate['main']['detectable'])}. Pooling spring 2024 with spring 2026 gives {ci(both)}.</p>",
+        f"<p class=muted>When the rule switched on in November 2025, the first estimate, published before this "
+        f"season's analysis, was {fmt(first['effect'])} minutes ({fmt(first['low'])} to {fmt(first['high'])}); it "
+        "was released as a description only, because that window was too short to measure reliably. A 2020 "
+        "government study of 2017 data implies about 33.</p>",
         "<h2>Speed spread, with the rule on and off</h2>",
         f"<p>Inside the zone, {sp['share_over_10_on']:.0%} of cargo miles were sailed above 10 knots in April and "
         f"{sp['share_over_10_off']:.0%} in May.</p><img src=img/season_speed_spread.svg alt='Speed spread'>",
@@ -103,7 +106,13 @@ def render() -> str:
         f"<p>Average inside-band speed: {fmt(sd['inside_knots_on'])} knots in April, {fmt(sd['inside_knots_off'])} "
         "in May. The outside band, past the 20-mile zone edge, has the same weather and no rule.</p>",
         "<img src=img/season_speed_distance.svg alt='Speed by distance'>",
-        "<h2>Every result</h2><img src=img/season_all_results.svg alt='All results'>",
+        "<h2>Every result</h2>",
+        "<p>Fall 2025 is the switch-on, October 1 to November 8, 2025; spring is April and May, around the "
+        'switch-off on May 1. Fall 2025 appears twice: "as first published" is the original estimate, made before '
+        "this season's analysis, and \"with the season's rules\" is the same switch-on measured again after "
+        "leaving out ships crawling or waiting offshore and trips cut short by the edge of the data, as every other "
+        "season result does.</p>",
+        "<img src=img/season_all_results.svg alt='All results'>",
         f"<table><tr><th>Estimate</th><th>Extra minutes per 20 miles (95% interval)</th></tr>{table}</table>",
         f"<p class=muted>Container ships (inferred from where they dock; {cont['right_by_name']} of "
         f"{cont['checked']} confirmed by "

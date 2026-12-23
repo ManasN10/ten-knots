@@ -167,22 +167,25 @@ def season_lines(se: dict, sc: dict, gate: dict, mw: dict) -> tuple[str, list[st
     runs = " and ".join(f"{day(a)} to {day(b)}" for a, b in ext["slow_zone_runs"])
     det24 = gate["april_may_2024"]["detectable"]
     answer += (
-        f"\n\n**Beside it, spring 2024:** the same switch-off a year earlier gives {ci(y24)} alone, and pooled with "
-        f"2026 {ci(both)}. The 2024 window alone is weak: voluntary slow zones off the Chesapeake took out "
-        f"{ext['slow_zone_days_left_out']} of its {ext['days_in_window']} days ({runs}), so the days next to the "
-        f"switch are missing and {int(y24['days'])} days are left. It could detect only {fmt(det24, 1)} minutes."
+        f"\n\nThe same switch-off a year earlier, in spring 2024, gives {ci(y24)}, but that estimate is weak. "
+        f"Voluntary slow zones off the Chesapeake took out {ext['slow_zone_days_left_out']} of its "
+        f"{ext['days_in_window']} days ({runs}), including the days on either side of the switch, leaving "
+        f"{int(y24['days'])}. With so few days, it would reliably notice an effect (8 times out of 10) only if the "
+        f"effect were {fmt(det24, 1)} minutes or more; spring 2026 can notice one as small as {fmt(det, 1)}. "
+        f"Pooling spring 2024 with spring 2026 gives {ci(both)}."
     )
     f, sp, sd = se.get("fake_switches") or {}, sc["speed_spread"], sc["speed_distance"]
     check = get("switch_check_under_5_knots_outside", rule=False)
-    rows = [("April-May 2026 (main)", get("estimate")), ("April-May 2026, no 5-knot rule", get("estimate", rule=False)),
-            ("Both 2025-26 windows pooled", get("estimate", "pooled")),
-            ("October-November 2025, new rules", get("estimate", "on_switch")),
-            ("April-May 2024 (extension)", get("estimate", "april_may_2024")),
-            ("April-May 2024 and 2026 pooled (extension)", get("estimate", "april_may_both_years")),
-            ("New York, April-May 2026", get("other_port", zone="NYNJ"),
+    rows = [("Spring 2026, Chesapeake (main result)", get("estimate")),
+            ("Spring 2026, without the 5-knot rule", get("estimate", rule=False)),
+            ("Fall 2025 and spring 2026, pooled", get("estimate", "pooled")),
+            ("Fall 2025, with the season's rules", get("estimate", "on_switch")),
+            ("Spring 2024 alone (extension)", get("estimate", "april_may_2024")),
+            ("Spring 2024 and spring 2026, pooled (extension)", get("estimate", "april_may_both_years")),
+            ("New York, spring 2026", get("other_port", zone="NYNJ"),
              get("other_port_no_position_jumps", zone="NYNJ")),
-            ("Delaware Bay, April-May 2026", get("other_port", zone="DELB")),
-            ("Morehead City, April-May 2026", get("other_port", zone="MORE"))]  # fmt: skip
+            ("Delaware Bay, spring 2026", get("other_port", zone="DELB")),
+            ("Morehead City, spring 2026", get("other_port", zone="MORE"))]  # fmt: skip
     lines = [
         "## The season result",
         "",
@@ -202,6 +205,12 @@ def season_lines(se: dict, sc: dict, gate: dict, mw: dict) -> tuple[str, list[st
         f"within 6 hours of it. With {mw['left_out_at_data_edge']} cut short by the edge of the data and "
         f"{mw['left_out_under_5_knots_outside']} under 5 knots outside, that leaves {fmt(mw['crossings_used'])} of "
         f"{fmt(mw['crossings_cargo'])} cargo crossings.",
+        "",
+        "Fall 2025 is the switch-on, October 1 to November 8, 2025; spring is April and May, around the switch-off on "
+        'May 1. Fall 2025 appears twice: "as first published" (below, under the first window) is the original '
+        "estimate, made before this season's analysis, and \"with the season's rules\" is the same switch-on "
+        "measured again after leaving out ships crawling or waiting offshore and trips cut short by the edge of the "
+        "data, as every other season result does.",
         "",
         "| Estimate | Extra minutes per 20 nm (95% interval) |",
         "|---|---|",

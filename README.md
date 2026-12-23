@@ -8,7 +8,7 @@ any rule-on number was computed.
 
 At the Chesapeake Bay entrance, the seasonal 10-knot rule added about **21.4 minutes per 20 nautical miles** to cargo ships' trips (95% interval 14.8 to 28.1), measured as the rule switched off on May 1, 2026. A 2020 government study of 2017 data implies about 33.
 
-**Beside it, spring 2024:** the same switch-off a year earlier gives 7.5 (−6.6 to 21.6) alone, and pooled with 2026 19.4 (13.4 to 25.3). The 2024 window alone is weak: voluntary slow zones off the Chesapeake took out 26 of its 61 days (April 1 to April 10 and April 28 to May 13), so the days next to the switch are missing and 35 days are left. It could detect only 29.4 minutes.
+The same switch-off a year earlier, in spring 2024, gives 7.5 (−6.6 to 21.6), but that estimate is weak. Voluntary slow zones off the Chesapeake took out 26 of its 61 days (April 1 to April 10 and April 28 to May 13), including the days on either side of the switch, leaving 35. With so few days, it would reliably notice an effect (8 times out of 10) only if the effect were 29.4 minutes or more; spring 2026 can notice one as small as 15.4. Pooling spring 2024 with spring 2026 gives 19.4 (13.4 to 25.3).
 
 ## The season result
 
@@ -17,17 +17,19 @@ The plan was amended before April was opened ([DESIGN.md](DESIGN.md), commit `6b
 - **Smallest detectable effect, April-May 2026:** 15.4 minutes per 20 nm, found 80% of the time ([season gate](docs/season_gate.md), from rule-off days only). DESIGN.md's limits: 12 or less, continue; 12 to 20, continue and also add April and May 2024; above 20, description only. 15.4 falls under the 12-to-20 limit, so: **continue, and add April and May 2024**.
 - **Days around May 1, 2026 left out: 0** of 61 (0 slow-zone days, 0 days with under 3 crossings). What is left out near the switch is crossings, not days: 21 within 6 hours of it. With 2 cut short by the edge of the data and 44 under 5 knots outside, that leaves 1,244 of 1,311 cargo crossings.
 
+Fall 2025 is the switch-on, October 1 to November 8, 2025; spring is April and May, around the switch-off on May 1. Fall 2025 appears twice: "as first published" (below, under the first window) is the original estimate, made before this season's analysis, and "with the season's rules" is the same switch-on measured again after leaving out ships crawling or waiting offshore and trips cut short by the edge of the data, as every other season result does.
+
 | Estimate | Extra minutes per 20 nm (95% interval) |
 |---|---|
-| April-May 2026 (main) | 21.4 (14.8 to 28.1) |
-| April-May 2026, no 5-knot rule | 24.8 (14.8 to 34.7) |
-| Both 2025-26 windows pooled | 19.8 (13.5 to 26.0) |
-| October-November 2025, new rules | 16.4 (2.9 to 29.8) |
-| April-May 2024 (extension) | 7.5 (−6.6 to 21.6) |
-| April-May 2024 and 2026 pooled (extension) | 19.4 (13.4 to 25.3) |
-| New York, April-May 2026 | 13.2 (5.4 to 21.1); 12.9 (5.3 to 20.6) without its one position jump |
-| Delaware Bay, April-May 2026 | 26.0 (15.3 to 36.7) |
-| Morehead City, April-May 2026 | not estimable |
+| Spring 2026, Chesapeake (main result) | 21.4 (14.8 to 28.1) |
+| Spring 2026, without the 5-knot rule | 24.8 (14.8 to 34.7) |
+| Fall 2025 and spring 2026, pooled | 19.8 (13.5 to 26.0) |
+| Fall 2025, with the season's rules | 16.4 (2.9 to 29.8) |
+| Spring 2024 alone (extension) | 7.5 (−6.6 to 21.6) |
+| Spring 2024 and spring 2026, pooled (extension) | 19.4 (13.4 to 25.3) |
+| New York, spring 2026 | 13.2 (5.4 to 21.1); 12.9 (5.3 to 20.6) without its one position jump |
+| Delaware Bay, spring 2026 | 26.0 (15.3 to 36.7) |
+| Morehead City, spring 2026 | not estimable |
 
 - **The two switches** are single events shared by every port: anything else that changed on November 1 or May 1 would look the same.
 - **The 5-knot rule** didn't change who was left out at the switch. Share under 5 knots outside: 3.2% with the rule off, 3.1% with it on; adjusted for the same things as the estimate, the change is 0.4 (−2.7 to 3.5) percentage points.
