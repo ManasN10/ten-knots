@@ -148,3 +148,32 @@ def test_crossing_cut_by_the_end_of_the_data_is_flagged(spark, tmp_path):
     write_bronze(tmp_path, track(t0="2025-10-20 12:00") + [(2, *r[1:]) for r in cut])
     fct, _, _ = crossings.build(spark, tmp_path, dt.date(2025, 10, 20), dt.date(2025, 10, 20), ["CHES"], False)
     assert {r.mmsi: r.at_data_edge for r in fct.collect()} == {1: False, 2: True}
+
+
+def test_season_seal_needs_the_amendment_pushed(repo):
+    (repo / "DESIGN.md").write_text("plan\n")
+    git(repo, "add", "DESIGN.md")
+    git(repo, "commit", "-q", "-m", "design")
+    git(repo, "push", "-q", "origin", "main")
+    with pytest.raises(crossings.SealError, match="no season amendment"):
+        crossings.amendment_commit(repo)
+    (repo / "DESIGN.md").write_text("plan\n\n**Amendment, 2026-12-23.** More.\n")
+    git(repo, "commit", "-q", "-am", "amend")
+    with pytest.raises(crossings.SealError, match="not pushed"):
+        crossings.amendment_commit(repo)
+    git(repo, "push", "-q", "origin", "main")
+    assert crossings.amendment_commit(repo) == crossings.design_commit(repo)
+
+
+def test_padding_loads_extra_days_but_keeps_only_the_window(spark, tmp_path):
+    # The window is Oct 20 only. Oct 19 is loaded as padding: its crossing (ship 1) must not be kept, and ship 2's
+    # crossing on Oct 20 is far from where the loaded data starts or stops.
+    write_bronze(tmp_path, track(t0="2025-10-19 12:00") + [(2, *r[1:]) for r in track(t0="2025-10-20 12:00")])
+    paths = crossings.bronze_paths(tmp_path, dt.date(2025, 10, 20), dt.date(2025, 10, 20), pad_days=7)
+    assert any("2025-10-19" in p for p in paths)
+    fct, _, _ = crossings.build(
+        spark, tmp_path, dt.date(2025, 10, 20), dt.date(2025, 10, 20), ["CHES"], False, pad_days=7
+    )
+    rows = fct.collect()
+    assert {r.mmsi for r in rows} == {2} and all(str(r.local_date) == "2025-10-20" for r in rows)
+    assert not any(r.at_data_edge for r in rows)

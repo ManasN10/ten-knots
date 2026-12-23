@@ -62,6 +62,19 @@ def design_commit(repo: Path | None = None) -> str:
     return commit
 
 
+AMENDMENT = "**Amendment,"
+
+
+def amendment_commit(repo: Path | None = None) -> str:
+    """The commit of DESIGN.md if it holds the season amendment and is committed, unchanged and pushed.
+    The season estimate reads April, May and other-port rule-on rows only after this passes."""
+    repo = ROOT if repo is None else repo
+    commit = design_commit(repo)
+    if AMENDMENT not in _git(repo, "show", f"{commit}:DESIGN.md"):
+        raise SealError("DESIGN.md has no season amendment. Commit and push it before opening season rule-on data.")
+    return commit
+
+
 def spark_session(app: str = "ten-knots"):
     os.environ.setdefault("PYSPARK_PYTHON", sys.executable)
     os.environ.setdefault("PYSPARK_DRIVER_PYTHON", sys.executable)
@@ -99,9 +112,12 @@ def zone_table(spark, zones: list[str]):
     return df
 
 
-def bronze_paths(data: Path, start: dt.date, end: dt.date) -> list[str]:
-    """One extra day on each side, so crossings over midnight aren't cut."""
-    days = [start - dt.timedelta(days=1) + dt.timedelta(days=i) for i in range((end - start).days + 3)]
+def bronze_paths(data: Path, start: dt.date, end: dt.date, pad_days: int = 1) -> list[str]:
+    """Extra days on each side (where loaded), so crossings over midnight, or ships that stay in the corridor
+    for days, aren't cut. Only crossings dated inside start..end are kept."""
+    days = [
+        start - dt.timedelta(days=pad_days) + dt.timedelta(days=i) for i in range((end - start).days + 1 + 2 * pad_days)
+    ]
     paths = [data / "bronze" / f"date={d}" / "part-0.parquet" for d in days]
     return [str(p) for p in paths if p.exists()]
 
@@ -154,10 +170,10 @@ def edge_sql(paths: list[str], spark=None) -> str:
 
 def build(
     spark, data: Path, start: dt.date, end: dt.date, zones: list[str], include_rule_on: bool, variant="main",
-    paths: list[str] | None = None, cache: bool = True,
+    paths: list[str] | None = None, cache: bool = True, pad_days: int = 1,
 ):  # fmt: skip
     """Register the views and return the three output DataFrames. `paths` overrides the local bronze files."""
-    paths = paths if paths is not None else bronze_paths(data, start, end)
+    paths = paths if paths is not None else bronze_paths(data, start, end, pad_days)
     if not paths:
         raise SystemExit(f"no bronze files for {start}..{end} in {data / 'bronze'}")
     spark.read.parquet(*paths).select(*PING_COLS).createOrReplaceTempView("pings")
@@ -208,6 +224,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--include-rule-on", action="store_true")
     p.add_argument("--variant", choices=sorted(VARIANTS), default="main", help="band edges for a secondary result")
     p.add_argument("--out", type=Path, help="output folder (default data/silver, or data/silver_<variant>)")
+    p.add_argument("--pad-days", type=int, default=1, help="extra days loaded on each side, where they exist")
     a = p.parse_args(argv)
 
     if a.include_rule_on:
@@ -224,7 +241,9 @@ def main(argv: list[str] | None = None) -> int:
 
     zones = [z.strip() for z in a.zones.split(",") if z.strip()]
     spark = spark_session()
-    fct, histogram, profile = build(spark, a.data, a.start, a.end, zones, a.include_rule_on, a.variant)
+    fct, histogram, profile = build(
+        spark, a.data, a.start, a.end, zones, a.include_rule_on, a.variant, pad_days=a.pad_days
+    )
     silver = a.out or silver_dir(a.data, a.variant)
     for name, df in [("fct_zone_crossing", fct), ("speed_histogram", histogram), ("speed_profile", profile)]:
         df.write.mode("overwrite").partitionBy("zone_id").parquet(str(silver / name))
