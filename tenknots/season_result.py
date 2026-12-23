@@ -14,12 +14,16 @@ without that rule.
 from __future__ import annotations
 
 import argparse
+import datetime as dt
 import json
 from pathlib import Path
 
+import duckdb
+import numpy as np
 import pandas as pd
 
 from tenknots import crossings, inference
+from tenknots import estimate as first
 
 ROOT = Path(__file__).resolve().parents[1]
 WINDOWS_DIR = ROOT / "data" / "silver_windows"
@@ -35,7 +39,7 @@ def slow_days(zone: str) -> list:
     return sorted(c[(c.zone_id == zone) & (c.status == "excluded")].local_date.dt.date)
 
 
-def load(windows, zone: str = "CHES", group: str = "cargo", rule_off_only: bool = True) -> pd.DataFrame:
+def load(windows, zone: str = "CHES", group: str | None = "cargo", rule_off_only: bool = True) -> pd.DataFrame:
     """Crossings for the windows. Rule-on rows only after the amendment is committed and pushed."""
     if not rule_off_only:
         crossings.amendment_commit()
@@ -45,7 +49,7 @@ def load(windows, zone: str = "CHES", group: str = "cargo", rule_off_only: bool 
         x = pd.read_parquet(path, filters=[("rule_on", "==", False)] if rule_off_only else None)
         a, b = (pd.Timestamp(d).date() for d in inference.WINDOWS[w])
         assert x.local_date.between(a, b).all(), f"{w}: a crossing dated outside the window"
-        parts.append(x[x.ship_group == group])
+        parts.append(x if group is None else x[x.ship_group == group])
     x = pd.concat(parts, ignore_index=True)
     if rule_off_only:
         assert not x.rule_on.any()
@@ -122,6 +126,242 @@ def write_gate(g: dict) -> None:
     print("\n".join(lines))
 
 
+SEASON_DIR = ROOT / "data" / "silver_season"
+WAVES_HOURLY = [ROOT / "data_ref" / "waves_44099_hourly.csv"]
+CONTAINERS = ROOT / "data_ref" / "container_ships.csv"
+OCT_1_11 = list(pd.date_range("2025-10-01", "2025-10-11").date)
+WINTER = (dt.date(2025, 11, 28), dt.date(2026, 4, 30))
+MIN = "minutes per 20 nm"
+KN = "knots (slower is negative)"
+
+
+def row(name, spec, zone, group, outcome, unit, r, n, slow_rule, note="") -> dict:
+    out = first.row(name, group, outcome, unit, r, n, note)
+    out.update({"analysis": "season", "spec": spec, "window": "+".join(SPECS[spec]), "zone": zone,
+                "five_knot_rule": slow_rule})  # fmt: skip
+    return out
+
+
+def est(x, spec, **kw):
+    return inference.estimate(x, windows=SPECS[spec], **kw)
+
+
+def government_mmsi(windows) -> set[int]:
+    z = pd.read_csv(crossings.ZONES).set_index("zone_id").loc["CHES"]
+    files = []
+    for w in windows:
+        a, b = (pd.Timestamp(d) for d in inference.WINDOWS[w])
+        files += [ROOT / "data" / "bronze" / f"date={d.date()}" / "part-0.parquet" for d in pd.date_range(a, b)]
+    names = ", ".join(f"'{f.as_posix()}'" for f in files if f.exists())
+    q = f"""SELECT DISTINCT mmsi FROM read_parquet([{names}])
+            WHERE vessel_type IN {first.GOV_CODES} AND latitude BETWEEN {z.lat0 - 1.5} AND {z.lat0 + 1.5}
+              AND longitude BETWEEN {z.lon0 - 2} AND {z.lon0 + 2}"""
+    return {int(r[0]) for r in duckdb.sql(q).fetchall()}
+
+
+def daily_waves() -> pd.Series | None:
+    parts = [pd.read_csv(f) for f in WAVES_HOURLY if f.exists()]
+    if not parts:
+        return None
+    h = pd.concat(parts)
+    h["local_date"] = (
+        pd.to_datetime(h.hour_utc)
+        .dt.tz_localize("UTC")
+        .dt.tz_convert("America/New_York")
+        .dt.tz_localize(None)
+        .dt.normalize()
+    )
+    return h.groupby("local_date").wave_height_m.mean()
+
+
+def main_results() -> list[dict]:
+    out = []
+    for slow_rule in (True, False):
+        for spec, windows in SPECS.items():
+            x = keep(load(windows, rule_off_only=False), slow_rule)
+            ex = slow_days("CHES")
+            out.append(row("estimate", spec, "CHES", "cargo", OUTCOME, MIN, est(x, spec, exclude=ex),
+                           first.used(x, ex), slow_rule))  # fmt: skip
+            if "on_switch" in windows:
+                ex2 = ex + OCT_1_11
+                out.append(row("window_starts_oct_12", spec, "CHES", "cargo", OUTCOME, MIN,
+                               est(x, spec, exclude=ex2), first.used(x, ex2), slow_rule,
+                               "October 1 to 11 not confirmed free of slow zones"))  # fmt: skip
+        for zone in EXTRA_PORTS:
+            x = keep(load(("off_switch",), zone=zone, rule_off_only=False), slow_rule)
+            ex = slow_days(zone)
+            out.append(row("other_port", "main", zone, "cargo", OUTCOME, MIN, est(x, "main", exclude=ex),
+                           first.used(x, ex), slow_rule, f"{len([d for d in ex if d.month in (4, 5)])} "
+                           "slow-zone days left out"))  # fmt: skip
+    return out
+
+
+def secondary_results() -> list[dict]:
+    out, ex = [], slow_days("CHES")
+    waves = daily_waves()
+    cont = set(pd.read_csv(CONTAINERS).mmsi) if CONTAINERS.exists() else None
+    for spec in ("main", "on_switch"):
+        w = SPECS[spec]
+        allx = keep(load(w, group=None, rule_off_only=False))
+        cargo = allx[allx.ship_group == "cargo"]
+        n = first.used(cargo, ex)
+        out.append(row("knots", spec, "CHES", "cargo", "avg_speed_time", KN,
+                       est(cargo, spec, exclude=ex, outcome="avg_speed_time"), n, True))  # fmt: skip
+        logx = cargo.copy()
+        for side in ("in_", "out_"):
+            logx[side + OUTCOME] = np.log(logx[side + OUTCOME])
+        r = est(logx, spec, exclude=ex)
+        r = {**r, **{k: 100 * (np.exp(r[k]) - 1) for k in ("effect", "low", "high", "detectable")}}
+        out.append(row("log_minutes", spec, "CHES", "cargo", "log " + OUTCOME, "percent", r, n, True))
+        out.append(row("no_seasonal_slope", spec, "CHES", "cargo", OUTCOME, MIN,
+                       est(cargo, spec, exclude=ex, trend=False), n, True))  # fmt: skip
+        inside = cargo.copy()
+        inside["out_" + OUTCOME] = 0.0
+        out.append(row("inside_only", spec, "CHES", "cargo", "in_" + OUTCOME, MIN, est(inside, spec, exclude=ex),
+                       n, True, "Outside column set to a constant"))  # fmt: skip
+        tank = allx[allx.ship_group == "tanker"]
+        out.append(row("tankers", spec, "CHES", "tanker", OUTCOME, MIN, est(tank, spec, exclude=ex),
+                       first.used(tank, ex), True))  # fmt: skip
+        tug = allx[allx.ship_group == "tug"]
+        out.append(row("tugs_knots", spec, "CHES", "tug", "avg_speed_time", KN,
+                       est(tug, spec, exclude=ex, outcome="avg_speed_time"), first.used(tug, ex), True))  # fmt: skip
+        gov = government_mmsi(w)
+        nogov = cargo[~cargo.mmsi.isin(gov)]
+        out.append(row("no_government_codes", spec, "CHES", "cargo", OUTCOME, MIN, est(nogov, spec, exclude=ex),
+                       first.used(nogov, ex), True, f"{len(gov)} ships reported code 35 or 55 nearby"))  # fmt: skip
+        if waves is not None:
+            d = inference.daily_series(cargo, windows=w, exclude=ex)
+            if d.index.isin(waves.dropna().index).mean() > 0.9:
+                out.append(row("wave_height", spec, "CHES", "cargo", OUTCOME, MIN,
+                               first.estimate_with(cargo, waves, windows=w, exclude=ex), n, True,
+                               "Daily mean wave height at buoy 44099 added"))  # fmt: skip
+        wide_dir = ROOT / "data" / "silver_windows_wide_gap"
+        if all((wide_dir / v / "fct_zone_crossing" / "zone_id=CHES").exists() for v in w):
+            global WINDOWS_DIR
+            saved, WINDOWS_DIR = WINDOWS_DIR, wide_dir
+            try:
+                wide = keep(load(w, rule_off_only=False))
+            finally:
+                WINDOWS_DIR = saved
+            note = "Inside 5-15, outside 25-35, at least 6 miles each"
+            out.append(row("wide_gap", spec, "CHES", "cargo", OUTCOME, MIN, est(wide, spec, exclude=ex),
+                           first.used(wide, ex), True, note))  # fmt: skip
+        if cont is not None:
+            c = cargo[cargo.mmsi.isin(cont)]
+            note = "Container ships inferred from where they dock (docs/containers.md)"
+            out.append(row("container_ships", spec, "CHES", "cargo", OUTCOME, MIN, est(c, spec, exclude=ex),
+                           first.used(c, ex), True, note))  # fmt: skip
+            r = est(c, spec, exclude=ex, outcome="avg_speed_time")
+            out.append(row("container_ships_knots", spec, "CHES", "cargo", "avg_speed_time", KN, r,
+                           first.used(c, ex), True, note))  # fmt: skip
+    return out
+
+
+def switch_check() -> list[dict]:
+    """Does the share of crossings under 5 knots outside change at the switch? Percentage points, same model."""
+    out = []
+    for spec in ("main", "on_switch"):
+        x = keep(load(SPECS[spec], rule_off_only=False), slow_rule=False)
+        y = x.copy()
+        y["in_" + OUTCOME] = outside_slow(x).astype(float) * 100
+        y["out_" + OUTCOME] = 0.0
+        ex = slow_days("CHES")
+        k = x[~x.near_switch]
+        share = outside_slow(k).groupby(k.rule_on).mean()
+        note = (f"Share under 5 knots outside: {share.get(False, np.nan):.1%} with the rule off, "
+                f"{share.get(True, np.nan):.1%} with it on")  # fmt: skip
+        out.append(row("switch_check_under_5_knots_outside", spec, "CHES", "cargo", "share under 5 knots outside",
+                       "percentage points", est(y, spec, exclude=ex), first.used(x, ex), False, note))  # fmt: skip
+    return out
+
+
+def season_crossings(zone: str = "CHES") -> pd.DataFrame:
+    x = pd.read_parquet(sorted(SEASON_DIR.glob(f"*/fct_zone_crossing/zone_id={zone}")))
+    return x[x.ship_group == "cargo"]
+
+
+def fake_switches(real: dict) -> tuple[pd.DataFrame, dict]:
+    """April-May's shape (30 days on, then 31 off) placed across the winter, when the rule never changes."""
+    crossings.amendment_commit()
+    x = season_crossings()
+    x = keep(x[pd.to_datetime(x.local_date).dt.date.between(*WINTER)])
+    cal = pd.read_csv(CALENDAR, parse_dates=["local_date"])
+    skip = cal[(cal.zone_id == "CHES") & (cal.status != "clean")].local_date.dt.date.tolist()
+    rows = []
+    for s in pd.date_range(WINTER[0] + dt.timedelta(days=30), WINTER[1] - dt.timedelta(days=30)):
+        a, b = s - pd.Timedelta(days=30), s + pd.Timedelta(days=30)
+        inference.WINDOWS["fake"] = (str(a.date()), str(b.date()))
+        y = x[pd.to_datetime(x.local_date).between(a, b)].copy()
+        y["rule_on"] = (pd.to_datetime(y.local_date) < s).to_numpy()
+        try:
+            r = inference.estimate(y, windows=("fake",), exclude=skip)
+        except (ValueError, np.linalg.LinAlgError):
+            continue
+        if r["days_on"] >= 10 and r["days"] - r["days_on"] >= 10:
+            rows.append(
+                {"fake_switch_off": s.date(), **{k: r[k] for k in ("effect", "low", "high", "days", "days_on")}}
+            )
+    inference.WINDOWS.pop("fake", None)
+    f = pd.DataFrame(rows)
+    summary = {
+        "fakes": int(len(f)),
+        "effect_min": float(f.effect.min()),
+        "effect_max": float(f.effect.max()),
+        "effect_sd": float(f.effect.std()),
+        "share_left_out_zero": float(((f.low > 0) | (f.high < 0)).mean()),
+        "share_at_least_as_large_as_real": float((f.effect.abs() >= abs(real["effect"])).mean()),
+    }
+    return f, summary
+
+
+def descriptive() -> dict:
+    crossings.amendment_commit()
+    out = {}
+    for spec in ("main", "on_switch"):
+        x = keep(load(SPECS[spec], rule_off_only=False))
+        out[spec] = first.describe(x[x.ship_group == "cargo"], x)
+    x = season_crossings()
+    x = keep(x[~x.near_switch])
+    days = x.assign(gap=x["in_" + OUTCOME] - x["out_" + OUTCOME]).groupby(["local_date", "rule_on"]).gap.mean()
+    days = days.reset_index()
+    on, off = days[days.rule_on].gap.mean(), days[~days.rule_on].gap.mean()
+    out["whole_season_on_minus_off"] = {
+        "days_on": int(days.rule_on.sum()),
+        "days_off": int((~days.rule_on).sum()),
+        "gap_on": float(on),
+        "gap_off": float(off),
+        "difference": float(on - off),
+    }
+    h = pd.read_parquet(sorted(SEASON_DIR.glob("*/speed_histogram/zone_id=CHES")))
+    h = h[(h.ship_group == "cargo") & (h.band == "inside")]
+    share = h.assign(fast=h.speed_bin >= 10).groupby(["rule_on", "fast"]).miles.sum().unstack()
+    out["inside_share_miles_under_10_knots"] = {str(k).lower(): float(r[False] / r.sum()) for k, r in share.iterrows()}
+    return out
+
+
+def run_all() -> dict:
+    commit = crossings.amendment_commit()
+    rows = main_results() + secondary_results() + switch_check()
+    real = next(r for r in rows if r["name"] == "estimate" and r["spec"] == "main" and r["five_knot_rule"])
+    fakes, fake_summary = (pd.DataFrame(), {}) if real["effect"] is None else fake_switches(real)
+    gold = ROOT / "data" / "gold"
+    gold.mkdir(parents=True, exist_ok=True)
+    meta = {"amendment_commit": commit, "created_utc": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")}
+    res = {**meta, "effects": rows, "fake_switches": fake_summary, "descriptive": descriptive()}
+    (gold / "season_effects.json").write_text(json.dumps(res, indent=2, default=str) + "\n")
+    pd.DataFrame(rows).to_csv(gold / "season_effects.csv", index=False)
+    if len(fakes):
+        fakes.to_csv(gold / "season_fake_switches.csv", index=False)
+    for r in rows:
+        tag = f"{r['name']}/{r['spec']}/{r['zone']}/{r['group']}/{'5kn' if r['five_knot_rule'] else 'all'}"
+        if r["effect"] is None:
+            print(f"{tag:58s} {r['note']}")
+        else:
+            print(f"{tag:58s} {r['effect']:8.2f} [{r['low']:8.2f}, {r['high']:8.2f}] {r['unit']}")
+    print("fake switches:", fake_summary)
+    return res
+
+
 def main(argv=None) -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--gate", action="store_true", help="rule-off noise numbers only")
@@ -129,7 +369,8 @@ def main(argv=None) -> int:
     if a.gate:
         write_gate(gates())
         return 0
-    raise SystemExit("the full season result is added after the amendment")
+    run_all()
+    return 0
 
 
 if __name__ == "__main__":

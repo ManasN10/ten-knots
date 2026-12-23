@@ -25,15 +25,19 @@ ZONES = "CHES,NYNJ,DELB,MORE"
 PAD_DAYS = 7
 
 
-def run(windows: list[str], force: bool = False) -> None:
+def out_dir(variant: str = "main") -> Path:
+    return OUT if variant == "main" else OUT.with_name(f"silver_windows_{variant}")
+
+
+def run(windows: list[str], force: bool = False, variant: str = "main") -> None:
     for w in windows:
-        dest = OUT / w
+        dest = out_dir(variant) / w
         if not force and (dest / "fct_zone_crossing" / "_SUCCESS").exists():
             print(f"{w} already done", flush=True)
             continue
         start, end = inference.WINDOWS[w]
         cmd = [sys.executable, "-m", "tenknots.crossings", "--start", start, "--end", end, "--zones", ZONES,
-               "--include-rule-on", "--pad-days", str(PAD_DAYS), "--out", str(dest)]  # fmt: skip
+               "--include-rule-on", "--pad-days", str(PAD_DAYS), "--variant", variant, "--out", str(dest)]  # fmt: skip
         print(f"{w}: {' '.join(cmd[1:])}", flush=True)
         subprocess.run(cmd, check=True, cwd=ROOT)
 
@@ -80,11 +84,12 @@ def main(argv=None) -> int:
     p.add_argument("--windows", default=",".join(inference.WINDOWS))
     p.add_argument("--report", action="store_true")
     p.add_argument("--force", action="store_true")
+    p.add_argument("--variant", default="main", help="band edges for a secondary result (see tenknots.crossings)")
     a = p.parse_args(argv)
     if a.report:
         report()
     else:
-        run(a.windows.split(","), a.force)
+        run(a.windows.split(","), a.force, a.variant)
     return 0
 
 
