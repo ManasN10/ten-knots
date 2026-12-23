@@ -35,6 +35,7 @@ select = ["E", "F", "W", "I"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["."]
 
 [tool.sqlfluff.core]
 dialect = "sparksql"

@@ -63,7 +63,7 @@ def build(con, data: Path, start: dt.date, end: dt.date, zones: list[str], inclu
     con.sql("CREATE OR REPLACE TEMP TABLE int_crossings_t AS SELECT * FROM int_crossings")
     seal = "" if include_rule_on else "AND NOT rule_on"
     con.sql(f"""CREATE OR REPLACE TEMP TABLE kept_crossings AS
-        SELECT *, {crossings.SHIP_GROUP} AS ship_group
+        SELECT *, {crossings.SHIP_GROUP} AS ship_group, {crossings.edge_sql(paths)}
         FROM fct_zone_crossing
         WHERE local_date BETWEEN DATE'{start}' AND DATE'{end}' {seal}""")
     con.sql("""CREATE OR REPLACE TEMP VIEW kept_steps AS

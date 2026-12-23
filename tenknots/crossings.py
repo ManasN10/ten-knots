@@ -137,6 +137,21 @@ def run_sql(spark, variant: str = "main") -> None:
             spark.sql(q)
 
 
+def edge_sql(paths: list[str], spark=None) -> str:
+    """SQL for `at_data_edge`: the crossing's first or last position is within an hour of where the loaded
+    data starts or stops, so the ship may have been in the corridor longer than the job can see (ships
+    anchored for days). Such crossings are cut differently by runs over different date ranges."""
+    days = sorted(re.findall(r"date=(\d{4}-\d\d-\d\d)", " ".join(paths)))
+    if days:
+        first = f"TIMESTAMP'{days[0]} 00:00:00'"
+        last = f"TIMESTAMP'{dt.date.fromisoformat(days[-1]) + dt.timedelta(days=1)} 00:00:00'"
+    else:
+        lo, hi = spark.sql("SELECT MIN(base_date_time), MAX(base_date_time) FROM pings").first()
+        first, last = f"TIMESTAMP'{lo:%Y-%m-%d %H:%M:%S}'", f"TIMESTAMP'{hi:%Y-%m-%d %H:%M:%S}'"
+    return (f"(started_at < {first} + INTERVAL 60 MINUTES OR ended_at >= {last} - INTERVAL 60 MINUTES)"
+            " AS at_data_edge")  # fmt: skip
+
+
 def build(
     spark, data: Path, start: dt.date, end: dt.date, zones: list[str], include_rule_on: bool, variant="main",
     paths: list[str] | None = None, cache: bool = True,
@@ -155,7 +170,7 @@ def build(
 
     seal = "" if include_rule_on else "AND NOT rule_on"
     fct = spark.sql(f"""
-        SELECT *, {SHIP_GROUP} AS ship_group
+        SELECT *, {SHIP_GROUP} AS ship_group, {edge_sql(paths, spark)}
         FROM fct_zone_crossing
         WHERE local_date BETWEEN DATE'{start}' AND DATE'{end}' {seal}""")
     fct.createOrReplaceTempView("kept_crossings")

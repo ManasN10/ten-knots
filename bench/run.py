@@ -93,8 +93,20 @@ def corridor_sql(table: str, cells: list[int], day: str | None) -> str:
     """
 
 
+SLEPT = 75  # exit code of a run the machine slept through
+
+
+def slept(clock0: float, steady0: float, clock1: float, steady1: float, tolerance: float = 5.0) -> bool:
+    """True if the machine slept between the two readings. The wall clock (time.time) keeps counting
+    through sleep; macOS's steady clock (time.perf_counter) stops. A run that slept has Spark timings
+    (taken from the wall clock) that include the sleep, so it can't be used."""
+    return (clock1 - clock0) - (steady1 - steady0) > tolerance
+
+
 def one_run(query: str, layout: str, rep: int, start: dt.date, end: dt.date) -> None:
     from tenknots import crossings
+
+    clock0, steady0 = time.time(), time.perf_counter()
 
     p = params(start, end)
     tag = f"{query}_{layout}_{rep}"
@@ -148,8 +160,14 @@ def one_run(query: str, layout: str, rep: int, start: dt.date, end: dt.date) -> 
         plan.write_text(df._jdf.queryExecution().toString())
     t0 = time.perf_counter()
     df.write.format("noop").mode("overwrite").save()
-    (logs / "wall_seconds.txt").write_text(f"{time.perf_counter() - t0:.3f}\n")
+    seconds = time.perf_counter() - t0
     spark.stop()
+    if slept(clock0, steady0, time.time(), time.perf_counter()):
+        shutil.rmtree(BENCH / "slept" / f"{tag}_{int(time.time())}", ignore_errors=True)
+        (BENCH / "slept").mkdir(parents=True, exist_ok=True)
+        logs.rename(BENCH / "slept" / f"{tag}_{int(time.time())}")
+        raise SystemExit(SLEPT)
+    (logs / "wall_seconds.txt").write_text(f"{seconds:.3f}\n")
 
 
 def plan_runs(queries, layouts, seed: int = 11) -> list[tuple[str, str, int]]:
@@ -191,7 +209,13 @@ def main(argv=None) -> int:
             str(a.end),
         ]
         print(f"[{i}/{len(runs)}] {q} {lay} rep {rep}", flush=True)
-        subprocess.run(cmd, check=True, cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        for _ in range(3):
+            done = subprocess.run(cmd, cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            if done.returncode != SLEPT:
+                break
+            print("  the machine slept during the run: set aside in data/bench/slept/, running it again", flush=True)
+        if done.returncode:
+            raise SystemExit(f"{q} {lay} rep {rep} failed (exit {done.returncode})")
     return 0
 
 

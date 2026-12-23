@@ -139,3 +139,12 @@ def test_one_position_per_ship_per_minute(spark, tmp_path):
     crossings.build(spark, tmp_path, dt.date(2025, 10, 20), dt.date(2025, 10, 20), ["CHES"], False)
     dup = spark.sql("SELECT mmsi, ts FROM stg_pings GROUP BY mmsi, ts HAVING COUNT(*) > 1").count()
     assert dup == 0
+
+
+def test_crossing_cut_by_the_end_of_the_data_is_flagged(spark, tmp_path):
+    # Two ships on Oct 20. The second is still in the corridor at midnight UTC, and there is no Oct 21 file,
+    # so the job can't see how its crossing ends: it must say so rather than pass it off as complete.
+    cut = [r for r in track(t0="2025-10-20 21:30") if r[1] < pd.Timestamp("2025-10-21")]
+    write_bronze(tmp_path, track(t0="2025-10-20 12:00") + [(2, *r[1:]) for r in cut])
+    fct, _, _ = crossings.build(spark, tmp_path, dt.date(2025, 10, 20), dt.date(2025, 10, 20), ["CHES"], False)
+    assert {r.mmsi: r.at_data_edge for r in fct.collect()} == {1: False, 2: True}
