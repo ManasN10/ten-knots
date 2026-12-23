@@ -11,8 +11,9 @@ sources:
     description: Estimates written by `tenknots.estimate`.
     tables:
       - name: effects
+        description: The first window's estimates and the season's, from `tenknots.estimate.write_all`.
         config:
-          external_location: "read_csv('{{ env_var('TENKNOTS_DATA', 'data') }}/gold/effects.csv', header = true)"
+          external_location: "read_csv('{{ env_var('TENKNOTS_DATA', 'data') }}/gold/effects_all.csv', header = true)"
   - name: ref
     description: Reference tables kept in data_ref/.
     tables:

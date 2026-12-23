@@ -31,7 +31,18 @@ CALENDAR = ROOT / "docs" / "results" / "slow_zone_calendar.csv"
 OUTCOME = "elapsed_minutes_per_20nm"
 OUTSIDE_SLOW_KNOTS = 5
 EXTRA_PORTS = ["NYNJ", "DELB", "MORE"]
-SPECS = {"main": ("off_switch",), "pooled": ("on_switch", "off_switch"), "on_switch": ("on_switch",)}
+SPECS = {
+    "main": ("off_switch",),
+    "pooled": ("on_switch", "off_switch"),
+    "on_switch": ("on_switch",),
+    # The 2024 extension (DESIGN.md amendment): secondary only
+    "april_may_2024": ("off_switch_2024",),
+    "april_may_both_years": ("off_switch_2024", "off_switch"),
+}
+
+
+def available(spec: str) -> bool:
+    return all((WINDOWS_DIR / w / "fct_zone_crossing" / "_SUCCESS").exists() for w in SPECS[spec])
 
 
 def slow_days(zone: str) -> list:
@@ -75,6 +86,8 @@ def gates() -> dict:
     """Detectable effect for each specification, from rule-off rows only. Noise numbers only."""
     out = {}
     for spec, windows in SPECS.items():
+        if not available(spec):
+            continue
         x = load(windows)
         for slow_rule in (True, False):
             g = inference.gate(keep(x, slow_rule), windows=windows, exclude=slow_days("CHES"))
@@ -101,13 +114,15 @@ def write_gate(g: dict) -> None:
         "main": "April-May alone (main)",
         "pooled": "Both windows pooled (secondary)",
         "on_switch": "October-November alone",
+        "april_may_2024": "April-May 2024 alone (extension)",
+        "april_may_both_years": "April-May 2024 and 2026 pooled (extension)",
     }
     lines = [
         "# Season gate: rule-off rows only",
         "",
         "Written by `python -m tenknots.season_result --gate`. Chesapeake cargo. Rule-off days only (October and "
-        "May), read through a filter that never loads a rule-on row. Noise numbers only: no rule-on result exists "
-        "yet.",
+        "May), read through a filter that never loads a rule-on row. Noise numbers only. The 2026 rows were "
+        "recorded before the amendment; the 2024 rows before any 2024 rule-on row was read.",
         "",
         "| Specification | 5-knot outside rule | Rule-off crossings | Smallest detectable effect | Cutoff | "
         "Day swing sd | Crossing noise sd |",
@@ -182,6 +197,8 @@ def main_results() -> list[dict]:
     out = []
     for slow_rule in (True, False):
         for spec, windows in SPECS.items():
+            if not available(spec):
+                continue
             x = keep(load(windows, rule_off_only=False), slow_rule)
             ex = slow_days("CHES")
             out.append(row("estimate", spec, "CHES", "cargo", OUTCOME, MIN, est(x, spec, exclude=ex),
@@ -354,6 +371,7 @@ def run_all() -> dict:
     res = {**meta, "effects": rows, "fake_switches": fake_summary, "descriptive": descriptive()}
     (gold / "season_effects.json").write_text(json.dumps(res, indent=2, default=str) + "\n")
     pd.DataFrame(rows).to_csv(gold / "season_effects.csv", index=False)
+    first.write_all(gold)
     if len(fakes):
         fakes.to_csv(gold / "season_fake_switches.csv", index=False)
     for r in rows:

@@ -1,5 +1,12 @@
--- One estimate, loaded from effects.csv as written by tenknots.estimate.
+-- One estimate, loaded from effects_all.csv: the first window as published, and the season (DESIGN.md amendment).
 SELECT
+  CAST(analysis AS VARCHAR) || ' ' || CAST(spec AS VARCHAR) || ' ' || CAST(zone AS VARCHAR) || ' '
+    || CAST(name AS VARCHAR) || ' ' || CAST("group" AS VARCHAR) || ' '
+    || CASE WHEN CAST(five_knot_rule AS BOOLEAN) THEN '5kn' ELSE 'all' END AS effect_id,
+  CAST(analysis AS VARCHAR) AS analysis,
+  CAST(spec AS VARCHAR) AS spec,
+  CAST(zone AS VARCHAR) AS zone_id,
+  CAST(five_knot_rule AS BOOLEAN) AS five_knot_rule,
   CAST(name AS VARCHAR) AS name,
   CAST("group" AS VARCHAR) AS ship_group,
   CAST(outcome AS VARCHAR) AS outcome,

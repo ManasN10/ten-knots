@@ -164,6 +164,24 @@ def describe(cargo: pd.DataFrame, allx: pd.DataFrame) -> dict:
     return desc
 
 
+ALL_COLS = (
+    "analysis spec zone five_knot_rule name group outcome unit window effect low high cutoff days days_on "
+    "detectable sd_day sd_noise crossings note"
+).split()
+
+
+def write_all(gold: Path) -> pd.DataFrame:
+    """gold/effects_all.csv: the first window's estimates (as published) plus the season's, if written."""
+    a = pd.read_csv(gold / "effects.csv").assign(analysis="first_window", spec="first_window", zone=ZONE,
+                                                 five_knot_rule=False)  # fmt: skip
+    parts = [a]
+    if (gold / "season_effects.csv").exists():
+        parts.append(pd.read_csv(gold / "season_effects.csv"))
+    out = pd.concat(parts, ignore_index=True)[ALL_COLS]
+    out.to_csv(gold / "effects_all.csv", index=False)
+    return out
+
+
 def main(argv=None) -> int:
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--data", type=Path, default=ROOT / "data")
@@ -179,6 +197,7 @@ def main(argv=None) -> int:
     meta = {"zone": ZONE, "design_commit": commit, "created_utc": dt.datetime.now(dt.timezone.utc).isoformat()}
     (gold / "effects.json").write_text(json.dumps({**meta, "effects": rows, "descriptive": desc}, indent=2) + "\n")
     pd.DataFrame(rows).to_csv(gold / "effects.csv", index=False)
+    write_all(gold)
     for r in rows:
         if r["effect"] is None:
             print(f"{r['name']:22s} {r['note']}")

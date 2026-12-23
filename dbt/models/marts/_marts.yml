@@ -125,15 +125,29 @@ models:
           - value_between: {arguments: {min_value: 0, max_value: 1}}
 
   - name: mart_effect
-    description: One estimate, loaded from effects.csv.
+    description: One estimate, loaded from effects_all.csv (first window as published, plus the season).
     config:
       contract:
         enforced: true
     columns:
-      - name: name
+      - name: effect_id
+        description: Analysis, window, port, estimate, ship group and whether the 5-knot rule applied.
         data_type: varchar
         constraints: [{type: not_null}]
         data_tests: [unique, not_null]
+      - name: analysis
+        data_type: varchar
+        data_tests: [{accepted_values: {arguments: {values: [first_window, season]}}}]
+      - name: spec
+        data_type: varchar
+      - name: zone_id
+        data_type: varchar
+      - name: five_knot_rule
+        data_type: boolean
+      - name: name
+        data_type: varchar
+        constraints: [{type: not_null}]
+        data_tests: [not_null]
       - name: ship_group
         data_type: varchar
       - name: outcome
