@@ -1,0 +1,125 @@
+{
+  "crossings": 653,
+  "days": 31,
+  "crossings_per_day": {
+    "min": 13.0,
+    "median": 20.0,
+    "max": 30.0
+  },
+  "noise": {
+    "sd_day": 11.853389064199822,
+    "sd_noise": 14.3429253659347,
+    "rho_plan": 0.5
+  },
+  "parts": {
+    "published": 41.373882303247456,
+    "crossing_noise_only": 25.18245838265898,
+    "day_swings_only": 32.66411025037996,
+    "without_slope": 30.663931742964223,
+    "carry_over_measured": -0.3852218140371937,
+    "carry_over_planned": 0.5
+  },
+  "slow": {
+    "2": {
+      "crossings": 3,
+      "share": 0.00463678516228748,
+      "share_sq_gap": 0.30474966303600665
+    },
+    "5": {
+      "crossings": 44,
+      "share": 0.06800618238021638,
+      "share_sq_gap": 0.8334014398748467
+    },
+    "8": {
+      "crossings": 178,
+      "share": 0.2751159196290572,
+      "share_sq_gap": 0.9609183923073572
+    }
+  },
+  "worst_days": [
+    {
+      "date": "2025-10-19",
+      "crossings": 20,
+      "day_mean_vs_october": -56.31596826636278,
+      "without_its_slowest": -34.84169478442414,
+      "slowest_out_knots": 1.9848113055295218
+    },
+    {
+      "date": "2025-10-27",
+      "crossings": 23,
+      "day_mean_vs_october": -53.78434497389612,
+      "without_its_slowest": -22.96322725941422,
+      "slowest_out_knots": 1.480553908039376
+    },
+    {
+      "date": "2025-10-01",
+      "crossings": 15,
+      "day_mean_vs_october": -31.734780646907353,
+      "without_its_slowest": -14.776394657106287,
+      "slowest_out_knots": 3.211438378674993
+    }
+  ],
+  "without_worst_days": 20.694224610821266,
+  "without_worst_days_sd_day": 0.0,
+  "fixes": [
+    {
+      "fix": "Leave out crawls, under 2 knots in either band (already decided for the season)",
+      "crossings": 650,
+      "detectable": 27.78400199781572,
+      "cutoff": 2.8688299378528392,
+      "sd_day": 6.2113491128445775,
+      "sd_noise": 12.407068528877513
+    },
+    {
+      "fix": "Leave out crossings under 5 knots in the outside band",
+      "crossings": 609,
+      "detectable": 15.96349616161774,
+      "cutoff": 3.1370137667210565,
+      "sd_day": 3.171279033658274,
+      "sd_noise": 6.6385411791709
+    },
+    {
+      "fix": "Leave out crossings under 5 knots in either band",
+      "crossings": 608,
+      "detectable": 17.493615551842367,
+      "cutoff": 3.284032421362522,
+      "sd_day": 3.827115283387684,
+      "sd_noise": 6.550889402865769
+    },
+    {
+      "fix": "Cap each crossing's gap at October's 5th and 95th percentiles (-146 to 54)",
+      "crossings": 653,
+      "detectable": 21.992896150948127,
+      "cutoff": 2.9427099572310476,
+      "sd_day": 5.601865639068534,
+      "sd_noise": 8.889174900816977
+    }
+  ],
+  "thresholds": [
+    {
+      "outside_knots_below": 3,
+      "left_out": 10,
+      "detectable": 23.84117127041918
+    },
+    {
+      "outside_knots_below": 4,
+      "left_out": 29,
+      "detectable": 16.42564347795883
+    },
+    {
+      "outside_knots_below": 5,
+      "left_out": 44,
+      "detectable": 15.96349616161774
+    },
+    {
+      "outside_knots_below": 6,
+      "left_out": 66,
+      "detectable": 10.69627489775371
+    },
+    {
+      "outside_knots_below": 7,
+      "left_out": 89,
+      "detectable": 11.637010060468356
+    }
+  ]
+}

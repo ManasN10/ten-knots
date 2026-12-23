@@ -149,7 +149,7 @@ def estimate(x, trend=True, **kw):
 def gate(october, windows=("on_switch",), exclude=(), trend=True, **kw):
     """Detectable effect from rule-off rows only, so rule-on results stay unseen."""
     assert not october["rule_on"].any(), "rule-off rows only"
-    noise = rule_off_noise(daily_series(october, windows=windows, **kw))
+    noise = rule_off_noise(daily_series(october, windows=windows, exclude=exclude, **kw))
     idx, win = [], []
     for w in windows:
         r = pd.date_range(*WINDOWS[w])

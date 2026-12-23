@@ -82,3 +82,11 @@ def test_excluded_days_are_dropped():
 def test_slow_crawl_is_under_2_knots_in_either_band():
     x = pd.DataFrame({"in_elapsed_minutes_per_20nm": [600, 601, 120], "out_elapsed_minutes_per_20nm": [120, 120, 601]})
     assert inference.slow_crawl(x).tolist() == [False, True, True]
+
+
+def test_gate_measures_noise_without_the_excluded_days():
+    x = season(3, 0)
+    x = x[~x.rule_on & (pd.to_datetime(x.local_date) < "2025-11-01")].copy()
+    wild = pd.Timestamp("2025-10-15").date()
+    x.loc[x.local_date == wild, "in_elapsed_minutes_per_20nm"] += 500  # one wild day
+    assert gate(x, exclude=[wild])["sd_day"] < gate(x)["sd_day"] / 2
