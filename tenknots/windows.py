@@ -54,7 +54,7 @@ def report() -> None:
         df = duckdb.sql(f"""
             SELECT zone_id, count(*) AS crossings, count(*) FILTER (WHERE ship_group = 'cargo') AS cargo,
                    count(*) FILTER (WHERE at_data_edge) AS at_edge,
-                   min(local_date) AS first_day, max(local_date) AS last_day
+                   CAST(min(local_date) AS DATE) AS first_day, CAST(max(local_date) AS DATE) AS last_day
             FROM read_parquet([{names}], hive_partitioning = true) GROUP BY 1 ORDER BY 1""").df()
         rows += [(w, r) for r in df.itertuples()]
     lines = [
@@ -70,7 +70,7 @@ def report() -> None:
         "| Window | Port | Crossings | Cargo | At a data edge | First day | Last day |",
         "|---|---|---|---|---|---|---|",
         *[
-            f"| {w} | {r.zone_id} | {r.crossings:,} | {r.cargo:,} | {r.at_edge} | {r.first_day} | {r.last_day} |"
+            f"| {w} | {r.zone_id} | {r.crossings:,} | {r.cargo:,} | {r.at_edge} | {str(r.first_day)[:10]} | {str(r.last_day)[:10]} |"
             for w, r in rows
         ],  # fmt: skip
         "",
