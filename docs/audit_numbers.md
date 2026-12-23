@@ -5,7 +5,7 @@ comes from. Years and dates are skipped. This shows each number appears, rounded
 file; it does not show it is the right value in that file. The headline numbers are also built straight
 from named fields by `tenknots.readme` and `tenknots.site`, which is the stronger check.
 
-**182 numbers, 0 unexplained.**
+**201 numbers, 0 unexplained.**
 
 | Where | Number | Source file | Note |
 |---|---|---|---|
@@ -17,8 +17,30 @@ from named fields by `tenknots.readme` and `tenknots.site`, which is the stronge
 | README.md | 28.1 | docs/results/season_charts.json |  |
 | README.md | 1 | docs/results/charts.json |  |
 | README.md | 33 | docs/results/effects.json |  |
+| README.md | 7.5 | docs/results/season_effects.json |  |
+| README.md | -6.6 | docs/results/season_effects.json |  |
+| README.md | 21.6 | docs/results/season_effects.json |  |
+| README.md | 19.4 | docs/results/season_effects.json |  |
+| README.md | 13.4 | docs/results/season_effects.json |  |
+| README.md | 25.3 | docs/results/season_effects.json |  |
+| README.md | 26 | docs/results/season_effects.json |  |
+| README.md | 61 | docs/results/effects.json |  |
+| README.md | 28 | docs/results/charts.json |  |
+| README.md | 13 | docs/results/effects.json |  |
+| README.md | 35 | docs/results/effects.json |  |
+| README.md | 29.4 | docs/results/season_effects.json |  |
 | README.md | 5 | docs/results/charts.json |  |
 | README.md | 15.4 | docs/results/season_effects.json |  |
+| README.md | 80 | docs/results/season_effects.json |  |
+| README.md | 12 | docs/results/effects.json |  |
+| README.md | 0 | docs/results/charts.json |  |
+| README.md | 3 | docs/results/effects.json |  |
+| README.md | 21 | docs/results/effects.json |  |
+| README.md | 6 | docs/results/effects.json |  |
+| README.md | 2 | docs/results/effects.json |  |
+| README.md | 44 | docs/results/effects.json |  |
+| README.md | 1,244 | docs/results/season_effects.json |  |
+| README.md | 1,311 | docs/results/season_main_window.json |  |
 | README.md | 24.8 | docs/results/season_effects.json |  |
 | README.md | 34.7 | docs/results/effects.json |  |
 | README.md | 19.8 | docs/results/season_effects.json |  |
@@ -27,15 +49,12 @@ from named fields by `tenknots.readme` and `tenknots.site`, which is the stronge
 | README.md | 16.4 | docs/results/season_effects.json |  |
 | README.md | 2.9 | docs/results/effects.json |  |
 | README.md | 29.8 | docs/results/season_effects.json |  |
-| README.md | 7.5 | docs/results/season_effects.json |  |
-| README.md | -6.6 | docs/results/season_effects.json |  |
-| README.md | 21.6 | docs/results/season_effects.json |  |
-| README.md | 19.4 | docs/results/season_effects.json |  |
-| README.md | 13.4 | docs/results/season_effects.json |  |
-| README.md | 25.3 | docs/results/season_effects.json |  |
 | README.md | 13.2 | docs/results/effects.json |  |
 | README.md | 5.4 | docs/results/effects.json |  |
 | README.md | 21.1 | docs/results/season_effects.json |  |
+| README.md | 12.9 | docs/results/effects.json |  |
+| README.md | 5.3 | docs/results/charts.json |  |
+| README.md | 20.6 | docs/results/season_effects.json |  |
 | README.md | 15.3 | docs/results/season_effects.json |  |
 | README.md | 36.7 | docs/results/season_effects.json |  |
 | README.md | 3.2 | docs/results/effects.json |  |
@@ -46,26 +65,22 @@ from named fields by `tenknots.readme` and `tenknots.site`, which is the stronge
 | README.md | 38 | docs/results/effects.json |  |
 | README.md | -5.7 | docs/results/effects.json |  |
 | README.md | 8.4 | docs/results/charts.json |  |
-| README.md | 0 | docs/results/charts.json |  |
 | README.md | 8 | docs/results/charts.json |  |
 | README.md | 58 | docs/results/charts.json |  |
 | README.md | 8.5 | docs/results/season_charts.json |  |
 | README.md | 9.9 | docs/results/charts.json |  |
+| README.md | 60 | docs/results/effects.json |  |
 | README.md | 19.6 | docs/results/effects.json |  |
 | README.md | 38.7 | docs/results/effects.json |  |
 | README.md | 41 | docs/results/effects.json |  |
-| README.md | 80 | docs/results/season_effects.json |  |
 | README.md | 329,426,658 | docs/results/summary.json |  |
 | README.md | 39 | docs/results/charts.json |  |
 | README.md | 1,435 | docs/results/summary.json |  |
 | README.md | 786 | docs/results/summary.json |  |
 | README.md | 10.4 | docs/results/effects.json |  |
 | README.md | 9.1 | docs/results/effects.json |  |
-| README.md | 2 | docs/results/effects.json |  |
-| README.md | 3 | docs/results/effects.json |  |
 | README.md | 18 | docs/results/effects.json |  |
 | README.md | 22 | docs/results/effects.json |  |
-| README.md | 35 | docs/results/effects.json |  |
 | README.md | 4 | docs/results/effects.json |  |
 | README.md | 41.4 | docs/results/effects.json |  |
 | README.md | 11.0 | docs/results/charts.json |  |
@@ -90,16 +105,12 @@ from named fields by `tenknots.readme` and `tenknots.site`, which is the stronge
 | README.md | -0.1 | docs/results/effects.json |  |
 | README.md | -1.2 | docs/results/effects.json |  |
 | README.md | 0.9 | docs/results/effects.json |  |
-| README.md | 21 | docs/results/effects.json |  |
-| README.md | 6 | docs/results/effects.json |  |
 | README.md | 18.3 | docs/results/effects.json |  |
 | README.md | 42.3 | docs/results/effects.json |  |
 | README.md | 37 | docs/results/effects.json |  |
 | README.md | 7 | docs/results/effects.json |  |
-| README.md | 12 | docs/results/effects.json |  |
 | README.md | 23.8 | docs/results/effects.json |  |
 | README.md | 53.1 | docs/results/effects.json |  |
-| README.md | 28 | docs/results/charts.json |  |
 | README.md | 11 | docs/results/charts.json |  |
 | README.md | 22.1 | docs/results/effects.json |  |
 | README.md | -0.5 | docs/results/effects.json |  |
@@ -114,7 +125,6 @@ from named fields by `tenknots.readme` and `tenknots.site`, which is the stronge
 | README.md | 57.6 | docs/results/summary.json |  |
 | README.md | 1,993,062,790 | docs/results/summary.json |  |
 | README.md | 269,048,248 | docs/results/summary.json |  |
-| README.md | 61 | docs/results/effects.json |  |
 | README.md | 534,778,674 | docs/results/summary.json |  |
 | README.md | 2,764,555,412 | docs/results/summary.json |  |
 | README.md | 80.0 | docs/results/summary.json |  |
@@ -150,6 +160,18 @@ from named fields by `tenknots.readme` and `tenknots.site`, which is the stronge
 | site/index.html | 14.8 | docs/results/effects.json |  |
 | site/index.html | 28.1 | docs/results/season_charts.json |  |
 | site/index.html | 1 | docs/results/charts.json |  |
+| site/index.html | 7.5 | docs/results/season_effects.json |  |
+| site/index.html | -6.6 | docs/results/season_effects.json |  |
+| site/index.html | 21.6 | docs/results/season_effects.json |  |
+| site/index.html | 19.4 | docs/results/season_effects.json |  |
+| site/index.html | 13.4 | docs/results/season_effects.json |  |
+| site/index.html | 25.3 | docs/results/season_effects.json |  |
+| site/index.html | 26 | docs/results/season_effects.json |  |
+| site/index.html | 61 | docs/results/effects.json |  |
+| site/index.html | 28 | docs/results/charts.json |  |
+| site/index.html | 13 | docs/results/effects.json |  |
+| site/index.html | 29.4 | docs/results/season_effects.json |  |
+| site/index.html | 15.4 | docs/results/season_effects.json |  |
 | site/index.html | 19.6 | docs/results/effects.json |  |
 | site/index.html | 0.4 | docs/results/effects.json |  |
 | site/index.html | 38.7 | docs/results/effects.json |  |
@@ -167,15 +189,12 @@ from named fields by `tenknots.readme` and `tenknots.site`, which is the stronge
 | site/index.html | 16.4 | docs/results/season_effects.json |  |
 | site/index.html | 2.9 | docs/results/effects.json |  |
 | site/index.html | 29.8 | docs/results/season_effects.json |  |
-| site/index.html | 7.5 | docs/results/season_effects.json |  |
-| site/index.html | -6.6 | docs/results/season_effects.json |  |
-| site/index.html | 21.6 | docs/results/season_effects.json |  |
-| site/index.html | 19.4 | docs/results/season_effects.json |  |
-| site/index.html | 13.4 | docs/results/season_effects.json |  |
-| site/index.html | 25.3 | docs/results/season_effects.json |  |
 | site/index.html | 13.2 | docs/results/effects.json |  |
 | site/index.html | 5.4 | docs/results/effects.json |  |
 | site/index.html | 21.1 | docs/results/season_effects.json |  |
+| site/index.html | 12.9 | docs/results/effects.json |  |
+| site/index.html | 5.3 | docs/results/charts.json |  |
+| site/index.html | 20.6 | docs/results/season_effects.json |  |
 | site/index.html | 15.3 | docs/results/season_effects.json |  |
 | site/index.html | 36.7 | docs/results/season_effects.json |  |
 | site/index.html | 24 | docs/results/effects.json |  |

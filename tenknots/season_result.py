@@ -373,6 +373,52 @@ def descriptive() -> dict:
     return out
 
 
+def main_window() -> dict:
+    """What the main estimate (April-May 2026, Chesapeake cargo) used and left out, day by day and crossing by
+    crossing, written to data/gold/season_main_window.json for the README."""
+    x = load(SPECS["main"], rule_off_only=False)
+    a, b = (pd.Timestamp(d) for d in inference.WINDOWS["off_switch"])
+    all_days = pd.date_range(a, b)
+    slow = [d for d in slow_days("CHES") if a.date() <= d <= b.date()]
+    k = keep(x, True)
+    used = k[~k.near_switch & ~pd.to_datetime(k.local_date).isin(pd.to_datetime(slow))]
+    per_day = used.groupby(pd.to_datetime(used.local_date)).size().reindex(all_days, fill_value=0)
+    thin = per_day[(per_day < 3) & ~per_day.index.isin(pd.to_datetime(slow))]
+    switch = pd.Timestamp("2026-05-01 04:00", tz="UTC")
+    near = k[k.near_switch]
+    return {
+        "window": [str(a.date()), str(b.date())],
+        "days_in_window": len(all_days),
+        "days_left_out": len(slow) + len(thin),
+        "slow_zone_days_left_out": len(slow),
+        "days_under_3_crossings": [str(d.date()) for d in thin.index],
+        "days_used": int(len(all_days) - len(slow) - len(thin)),
+        "switch_utc": str(switch),
+        "crossings_cargo": int(len(x)),
+        "left_out_at_data_edge": int(x.at_data_edge.sum()),
+        "left_out_crawl": int((inference.slow_crawl(x) & ~x.at_data_edge).sum()),
+        "left_out_under_5_knots_outside": int(
+            len(x) - len(k) - x.at_data_edge.sum() - (inference.slow_crawl(x) & ~x.at_data_edge).sum()
+        ),  # fmt: skip
+        "left_out_within_6_hours_of_switch": int(len(near)),
+        "crossings_used": int(len(used)),
+        "extension_2024": extension_days(),
+    }
+
+
+def extension_days() -> dict:
+    """The April-May 2024 window: which days spring 2024 slow zones took out, as runs of dates."""
+    a, b = (pd.Timestamp(d).date() for d in inference.WINDOWS["off_switch_2024"])
+    slow = [d for d in slow_days("CHES") if a <= d <= b]
+    runs, start = [], None
+    for i, d in enumerate(slow):
+        start = start or d
+        if i + 1 == len(slow) or (slow[i + 1] - d).days > 1:
+            runs.append([str(start), str(d)])
+            start = None
+    return {"days_in_window": (b - a).days + 1, "slow_zone_days_left_out": len(slow), "slow_zone_runs": runs}
+
+
 def run_all() -> dict:
     commit = crossings.amendment_commit()
     rows = main_results() + secondary_results() + switch_check()
@@ -382,6 +428,7 @@ def run_all() -> dict:
     gold.mkdir(parents=True, exist_ok=True)
     meta = {"amendment_commit": commit, "created_utc": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")}
     res = {**meta, "effects": rows, "fake_switches": fake_summary, "descriptive": descriptive()}
+    (gold / "season_main_window.json").write_text(json.dumps(main_window(), indent=2) + "\n")
     (gold / "season_effects.json").write_text(json.dumps(res, indent=2, default=str) + "\n")
     pd.DataFrame(rows).to_csv(gold / "season_effects.csv", index=False)
     first.write_all(gold)
@@ -400,7 +447,13 @@ def run_all() -> dict:
 def main(argv=None) -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--gate", action="store_true", help="rule-off noise numbers only")
+    p.add_argument("--main-window", action="store_true", help="only what the main estimate used and left out")
     a = p.parse_args(argv)
+    if a.main_window:
+        out = ROOT / "data" / "gold" / "season_main_window.json"
+        out.write_text(json.dumps(main_window(), indent=2) + "\n")
+        print(out.read_text())
+        return 0
     if a.gate:
         write_gate(gates())
         return 0

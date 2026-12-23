@@ -15,19 +15,23 @@ The decision logic lives in `tenknots/schedule.py`, tested in `tests/test_schedu
 
 ## Status
 
-Written and linted only: Docker isn't installed on the machine this was built on, so the DAG hasn't run yet.
-The backfill test (delete three days, run the DAG, confirm the output is identical) is still to do.
+Run on Airflow 3.4.1 in Docker on 2026-12-23, and passed the backfill test on the first attempt
+([airflow_backfill.md](airflow_backfill.md), screenshot `img/airflow_backfill.png`, task log
+`airflow_backfill_log.txt`): three loaded days (February 10 to 12, 2026) were moved aside; the weekly run found them
+missing, reloaded them from NOAA (2 at a time), rebuilt February's crossings and ran dbt; positions and crossings came
+out exactly as before. The next run found nothing missing and finished in seconds.
 
 ## Running it
 
-1. Install Docker Desktop.
-2. Download Airflow's compose file for 3.x:
-   `curl -LfO https://airflow.apache.org/docs/apache-airflow/stable/docker-compose.yaml`
-3. In it, mount the repo at `/opt/tenknots` and point `dags` at `./dags`; add
-   `TENKNOTS_REPO=/opt/tenknots` and install the project in the image (`pip install -e /opt/tenknots[dev]`, plus a
-   Java runtime for Spark).
-4. `docker compose up airflow-init && docker compose up -d`, then trigger `ais_daily` in the UI at
-   http://localhost:8080.
+`airflow/` holds the image and a small compose file (Postgres, API server, scheduler, DAG processor; local
+executor). The project's packages live in their own virtualenv in the image, so they can't clash with Airflow's.
 
-If the DAG doesn't run cleanly after three real attempts, the plan is to drop Airflow and run the same steps
-in a weekly GitHub Actions workflow, recording why in `docs/decisions/`.
+```
+docker compose -f airflow/docker-compose.yaml up -d --build     # UI at http://localhost:8080
+python -m tenknots.backfill_check --prepare                     # the backfill test: move three days aside
+(unpause or trigger ais_daily)
+python -m tenknots.backfill_check --compare                     # docs/airflow_backfill.md
+docker compose -f airflow/docker-compose.yaml down
+```
+
+The compose file is for one laptop: its keys are fixed, local-only values, and the UI needs no sign-in.

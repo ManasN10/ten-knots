@@ -1,0 +1,32 @@
+{
+  "window": [
+    "2026-04-01",
+    "2026-05-31"
+  ],
+  "days_in_window": 61,
+  "days_left_out": 0,
+  "slow_zone_days_left_out": 0,
+  "days_under_3_crossings": [],
+  "days_used": 61,
+  "switch_utc": "2026-05-01 04:00:00+00:00",
+  "crossings_cargo": 1311,
+  "left_out_at_data_edge": 2,
+  "left_out_crawl": 0,
+  "left_out_under_5_knots_outside": 44,
+  "left_out_within_6_hours_of_switch": 21,
+  "crossings_used": 1244,
+  "extension_2024": {
+    "days_in_window": 61,
+    "slow_zone_days_left_out": 26,
+    "slow_zone_runs": [
+      [
+        "2024-04-01",
+        "2024-04-10"
+      ],
+      [
+        "2024-04-28",
+        "2024-05-13"
+      ]
+    ]
+  }
+}

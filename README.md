@@ -8,9 +8,14 @@ any rule-on number was computed.
 
 At the Chesapeake Bay entrance, the seasonal 10-knot rule added about **21.4 minutes per 20 nautical miles** to cargo ships' trips (95% interval 14.8 to 28.1), measured as the rule switched off on May 1, 2026. A 2020 government study of 2017 data implies about 33.
 
+**Beside it, spring 2024:** the same switch-off a year earlier gives 7.5 (−6.6 to 21.6) alone, and pooled with 2026 19.4 (13.4 to 25.3). The 2024 window alone is weak: voluntary slow zones off the Chesapeake took out 26 of its 61 days (April 1 to April 10 and April 28 to May 13), so the days next to the switch are missing and 35 days are left. It could detect only 29.4 minutes.
+
 ## The season result
 
-The plan was amended before April was opened ([DESIGN.md](DESIGN.md), commit `6bcb986`) to add the switch-off on May 1, 2026. One rule in it, leaving out ships under 5 knots outside the zone (waiting offshore), was chosen after the November result was seen, so the unseen April-May window carries the main result. That window could detect 15.4 minutes ([season gate](docs/season_gate.md)).
+The plan was amended before April was opened ([DESIGN.md](DESIGN.md), commit `6bcb986`) to add the switch-off on May 1, 2026. One rule in it, leaving out ships under 5 knots outside the zone (waiting offshore), was chosen after the November result was seen, so the unseen April-May window carries the main result.
+
+- **Smallest detectable effect, April-May 2026:** 15.4 minutes per 20 nm, found 80% of the time ([season gate](docs/season_gate.md), from rule-off days only). DESIGN.md's limits: 12 or less, continue; 12 to 20, continue and also add April and May 2024; above 20, description only. 15.4 falls under the 12-to-20 limit, so: **continue, and add April and May 2024**.
+- **Days around May 1, 2026 left out: 0** of 61 (0 slow-zone days, 0 days with under 3 crossings). What is left out near the switch is crossings, not days: 21 within 6 hours of it. With 2 cut short by the edge of the data and 44 under 5 knots outside, that leaves 1,244 of 1,311 cargo crossings.
 
 | Estimate | Extra minutes per 20 nm (95% interval) |
 |---|---|
@@ -20,7 +25,7 @@ The plan was amended before April was opened ([DESIGN.md](DESIGN.md), commit `6b
 | October-November 2025, new rules | 16.4 (2.9 to 29.8) |
 | April-May 2024 (extension) | 7.5 (−6.6 to 21.6) |
 | April-May 2024 and 2026 pooled (extension) | 19.4 (13.4 to 25.3) |
-| New York, April-May 2026 | 13.2 (5.4 to 21.1) |
+| New York, April-May 2026 | 13.2 (5.4 to 21.1); 12.9 (5.3 to 20.6) without its one position jump |
 | Delaware Bay, April-May 2026 | 26.0 (15.3 to 36.7) |
 | Morehead City, April-May 2026 | not estimable |
 
@@ -29,7 +34,7 @@ The plan was amended before April was opened ([DESIGN.md](DESIGN.md), commit `6b
 - **Fake switches** in winter, when the rule never changes: 38 of them ranged from −5.7 to 8.4; 0% were as large as the real one.
 - **Speeds:** 8% of inside-zone cargo miles were above 10 knots in April, 58% in May; the inside band averaged 8.5 and 9.9 knots.
 
-Every season estimate, in plain words: [docs/results.md](docs/results.md).
+Every season estimate, in plain words: [docs/results.md](docs/results.md). Crossings in the season data hold a position jump (over 60 knots in a band) and are flagged, not dropped; one is in New York's estimate, published as is, with the estimate without it beside it.
 
 ![Season results](docs/img/season_all_results.png)
 

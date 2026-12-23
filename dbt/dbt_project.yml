@@ -14,6 +14,7 @@ vars:
   # A crossing slower than 2 knots on average in either band (20 nm in over 600 minutes) is a crawl:
   # kept and flagged, left out of the season estimate (DESIGN.md amendment).
   slow_crawl_minutes: 600
+  position_jump_knots: 60
   season_start: "2025-10-01"
   season_end: "2026-05-31"
 

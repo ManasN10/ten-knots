@@ -75,36 +75,42 @@ models:
       - name: is_slow_zone_day
         data_type: boolean
       - name: is_slow_crawl
-        description: Under 2 knots on average in either band. Kept; the 20 to 600 minute range tests skip these rows.
+        description: Under 2 knots on average in either band. Kept; the range tests skip these rows.
+        data_type: boolean
+      - name: is_position_jump
+        description: >
+          Over 60 knots on average in either band: a bad position the crossing SQL's spike filter kept (a spike
+          next to a long reception gap, or one ID reporting from two places). Kept; the range tests skip these
+          rows. See docs/incidents.md.
         data_type: boolean
       - name: stopped_minutes
         data_type: double
       - name: in_knots
         data_type: double
         data_tests:
-          - value_between: {arguments: {min_value: 1, max_value: 60}}
+          - value_between: {arguments: {min_value: 1, max_value: 60}, config: {where: "not is_slow_crawl and not is_position_jump"}}
       - name: in_knots_by_distance
         data_type: double
         data_tests:
-          - value_between: {arguments: {min_value: 1, max_value: 60}}
+          - value_between: {arguments: {min_value: 1, max_value: 60}, config: {where: "not is_slow_crawl and not is_position_jump"}}
       - name: in_minutes_per_20nm
         data_type: double
         data_tests:
-          - value_between: {arguments: {min_value: 20, max_value: 600}, config: {where: "not is_slow_crawl"}}
+          - value_between: {arguments: {min_value: 20, max_value: 600}, config: {where: "not is_slow_crawl and not is_position_jump"}}
       - name: in_share_nm_over_10
         data_type: double
       - name: out_knots
         data_type: double
         data_tests:
-          - value_between: {arguments: {min_value: 1, max_value: 60}}
+          - value_between: {arguments: {min_value: 1, max_value: 60}, config: {where: "not is_slow_crawl and not is_position_jump"}}
       - name: out_knots_by_distance
         data_type: double
         data_tests:
-          - value_between: {arguments: {min_value: 1, max_value: 60}}
+          - value_between: {arguments: {min_value: 1, max_value: 60}, config: {where: "not is_slow_crawl and not is_position_jump"}}
       - name: out_minutes_per_20nm
         data_type: double
         data_tests:
-          - value_between: {arguments: {min_value: 20, max_value: 600}, config: {where: "not is_slow_crawl"}}
+          - value_between: {arguments: {min_value: 20, max_value: 600}, config: {where: "not is_slow_crawl and not is_position_jump"}}
 
   - name: fct_daily_gap
     description: One port, ship group and local day.
@@ -264,6 +270,27 @@ unit_tests:
         - {crossing_id: e, is_slow_zone_day: false}
         - {crossing_id: f, is_slow_zone_day: true}
 
+  - name: position_jump_is_over_60_knots_in_either_band
+    description: >
+      60 knots on average is not flagged; just over 60 in either band is. A crawl and a jump are separate flags.
+    model: fct_zone_crossing
+    given:
+      - input: ref('stg_zone_crossing')
+        rows:
+          - {zone_id: CHES, mmsi: 1, local_date: "2025-10-10", in_knots: 60, out_knots: 12, in_minutes_per_20nm: 20, out_minutes_per_20nm: 100}
+          - {zone_id: CHES, mmsi: 2, local_date: "2025-10-10", in_knots: 60.1, out_knots: 12, in_minutes_per_20nm: 19.97, out_minutes_per_20nm: 100}
+          - {zone_id: CHES, mmsi: 3, local_date: "2025-10-10", in_knots: 0.4, out_knots: 746, in_minutes_per_20nm: 3000, out_minutes_per_20nm: 1.6}
+      - input: ref('stg_slow_zone_port')
+        format: sql
+        rows: "select 'x' as slow_zone_id, 'CHES' as zone_id where false"
+      - input: ref('stg_slow_zone')
+        format: sql
+        rows: "select 'x' as slow_zone_id, date '2025-10-01' as counts_from, date '2025-10-01' as effective_end where false"
+    expect:
+      rows:
+        - {mmsi: 1, is_position_jump: false, is_slow_crawl: false}
+        - {mmsi: 2, is_position_jump: true, is_slow_crawl: false}
+        - {mmsi: 3, is_position_jump: true, is_slow_crawl: true}
   - name: slow_crawl_is_under_2_knots_in_either_band
     description: >
       20 nm in 600 minutes is exactly 2 knots, so it is not a crawl; 601 minutes in either band is.

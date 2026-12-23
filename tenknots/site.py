@@ -9,6 +9,7 @@ docs/containers.json. Building the page publishes nothing: it goes live only whe
 
 from __future__ import annotations
 
+import datetime as dt
 import html
 import json
 import shutil
@@ -26,6 +27,11 @@ img{width:100%;height:auto}table{border-collapse:collapse;width:100%;font-size:.
 border-bottom:1px solid #e5e7eb;text-align:left}td.n{text-align:right;font-variant-numeric:tabular-nums}
 .lead{font-size:1.15rem}.muted{color:#4b5563}a{color:#1d4ed8}
 """
+
+
+def day(s: str) -> str:
+    d = dt.date.fromisoformat(s)
+    return f"{d:%B} {d.day}"
 
 
 def fmt(x: float, d: int = 1) -> str:
@@ -50,6 +56,8 @@ def render() -> str:
                  if r["name"] == "main")  # fmt: skip
     cont = json.loads((ROOT / "docs" / "containers.json").read_text())
     b = pd.read_csv(ROOT / "docs" / "results" / "benchmark_results.csv").set_index(["query", "layout"]).seconds
+    mw = json.loads((ROOT / "data" / "gold" / "season_main_window.json").read_text())
+    gate = json.loads((ROOT / "docs" / "season_gate.json").read_text())
     e = s["effects"]
     main, nofive, pooled = find(e, "estimate"), find(e, "estimate", rule=False), find(e, "estimate", "pooled")
     onsw = find(e, "estimate", "on_switch")
@@ -64,8 +72,13 @@ def render() -> str:
     for z, label in [("NYNJ", "New York, April-May"), ("DELB", "Delaware Bay, April-May"),
                      ("MORE", "Morehead City, April-May")]:  # fmt: skip
         rows.append((label, find(e, "other_port", zone=z)))
-    table = "".join(f"<tr><td>{html.escape(n)}</td><td class=n>{ci(r)}</td></tr>" for n, r in rows)
+    jump = [x for x in e if x["name"] == "other_port_no_position_jumps" and x["zone"] == "NYNJ"]
+    extra = {"New York, April-May": f"; {ci(jump[0])} without its one position jump" if jump else ""}
+    table = "".join(f"<tr><td>{html.escape(n)}</td><td class=n>{ci(r)}{extra.get(n, '')}</td></tr>" for n, r in rows)
     sp, sd = c["speed_spread"], c["speed_distance"]
+    y24, both = find(e, "estimate", "april_may_2024"), find(e, "estimate", "april_may_both_years")
+    ext = mw["extension_2024"]
+    runs = " and ".join(f"{day(a)} to {day(b)}" for a, b in ext["slow_zone_runs"])
     p = [
         "<!doctype html><html lang=en><meta charset=utf-8>",
         "<meta name=viewport content='width=device-width,initial-scale=1'>",
@@ -75,6 +88,11 @@ def render() -> str:
         f"<p class=lead>With the rule on, cargo ships took <b>{fmt(main['effect'])} more minutes per 20 nautical "
         f"miles</b> inside the zone than just outside it (95% interval {fmt(main['low'])} to {fmt(main['high'])}), "
         "measured as the rule switched off on May 1, 2026.</p>",
+        f"<p><b>Beside it, spring 2024:</b> the same switch-off a year earlier gives {ci(y24)} alone, and "
+        f"{ci(both)} pooled with 2026. The 2024 window alone is weak: voluntary slow zones off the Chesapeake took "
+        f"out {ext['slow_zone_days_left_out']} of its {ext['days_in_window']} days ({runs}), so the days next to the "
+        f"switch are missing and it could detect only {fmt(gate['april_may_2024']['detectable'])} minutes, against "
+        f"{fmt(gate['main']['detectable'])} for 2026.</p>",
         f"<p class=muted>The switch-on in November 2025 gave {fmt(first['effect'])} minutes ({fmt(first['low'])} to "
         f"{fmt(first['high'])}), published earlier as a description only. A 2020 government study of 2017 data "
         "implies about 33.</p>",

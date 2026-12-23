@@ -1,5 +1,6 @@
 -- One crossing, with whether an announced voluntary slow zone covered that port's outside band that day,
--- and whether it crawled (under 2 knots on average in either band).
+-- whether it crawled (under 2 knots on average in either band), and whether it holds a position jump (over 60
+-- knots on average in either band, which no ship here can do: the crossing SQL's spike filter missed a bad position).
 WITH slow_days AS (
   SELECT DISTINCT p.zone_id, CAST(d AS DATE) AS local_date
   FROM {{ ref('stg_slow_zone_port') }} p
@@ -23,6 +24,8 @@ SELECT
   s.local_date IS NOT NULL AS is_slow_zone_day,
   COALESCE(c.in_minutes_per_20nm > {{ var('slow_crawl_minutes') }}
     OR c.out_minutes_per_20nm > {{ var('slow_crawl_minutes') }}, FALSE) AS is_slow_crawl,
+  COALESCE(c.in_knots > {{ var('position_jump_knots') }}
+    OR c.out_knots > {{ var('position_jump_knots') }}, FALSE) AS is_position_jump,
   c.stopped_minutes,
   c.in_knots,
   c.in_knots_by_distance,

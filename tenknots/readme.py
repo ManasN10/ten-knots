@@ -132,8 +132,14 @@ def fmt(x: float, d: int = 0) -> str:
     return f"{x:,.{d}f}".replace("-", "−")
 
 
-def season_lines(se: dict, sc: dict, gate: dict) -> tuple[str, list[str]]:
+def day(s: str) -> str:
+    d = dt.date.fromisoformat(s)
+    return f"{d:%B} {d.day}"
+
+
+def season_lines(se: dict, sc: dict, gate: dict, mw: dict) -> tuple[str, list[str]]:
     """The season answer and its section, from data/gold/season_effects.json and season_charts.json."""
+    from tenknots.season_result import branch  # DESIGN.md's decision rule, the same code the gate used
 
     def get(name, spec="main", zone="CHES", rule=True):
         r = [x for x in se["effects"] if x["name"] == name and x["spec"] == spec and x["zone"] == zone
@@ -157,6 +163,15 @@ def season_lines(se: dict, sc: dict, gate: dict) -> tuple[str, list[str]]:
             f"With the rule on, cargo ships took {ci(m)} more minutes per 20 nautical miles inside the zone than just "
             f"outside it, April against May 2026. Description only: this window could detect only about {fmt(det)}."
         )
+    y24, both, ext = get("estimate", "april_may_2024"), get("estimate", "april_may_both_years"), mw["extension_2024"]
+    runs = " and ".join(f"{day(a)} to {day(b)}" for a, b in ext["slow_zone_runs"])
+    det24 = gate["april_may_2024"]["detectable"]
+    answer += (
+        f"\n\n**Beside it, spring 2024:** the same switch-off a year earlier gives {ci(y24)} alone, and pooled with "
+        f"2026 {ci(both)}. The 2024 window alone is weak: voluntary slow zones off the Chesapeake took out "
+        f"{ext['slow_zone_days_left_out']} of its {ext['days_in_window']} days ({runs}), so the days next to the "
+        f"switch are missing and {int(y24['days'])} days are left. It could detect only {fmt(det24, 1)} minutes."
+    )
     f, sp, sd = se.get("fake_switches") or {}, sc["speed_spread"], sc["speed_distance"]
     check = get("switch_check_under_5_knots_outside", rule=False)
     rows = [("April-May 2026 (main)", get("estimate")), ("April-May 2026, no 5-knot rule", get("estimate", rule=False)),
@@ -164,7 +179,8 @@ def season_lines(se: dict, sc: dict, gate: dict) -> tuple[str, list[str]]:
             ("October-November 2025, new rules", get("estimate", "on_switch")),
             ("April-May 2024 (extension)", get("estimate", "april_may_2024")),
             ("April-May 2024 and 2026 pooled (extension)", get("estimate", "april_may_both_years")),
-            ("New York, April-May 2026", get("other_port", zone="NYNJ")),
+            ("New York, April-May 2026", get("other_port", zone="NYNJ"),
+             get("other_port_no_position_jumps", zone="NYNJ")),
             ("Delaware Bay, April-May 2026", get("other_port", zone="DELB")),
             ("Morehead City, April-May 2026", get("other_port", zone="MORE"))]  # fmt: skip
     lines = [
@@ -173,11 +189,29 @@ def season_lines(se: dict, sc: dict, gate: dict) -> tuple[str, list[str]]:
         f"The plan was amended before April was opened ([DESIGN.md](DESIGN.md), commit `{se['amendment_commit'][:7]}`) "
         "to add the switch-off on May 1, 2026. One rule in it, leaving out ships under 5 knots outside the zone "
         "(waiting offshore), was chosen after the November result was seen, so the unseen April-May window carries "
-        f"the main result. That window could detect {fmt(det, 1)} minutes ([season gate](docs/season_gate.md)).",
+        "the main result.",
+        "",
+        f"- **Smallest detectable effect, April-May 2026:** {fmt(det, 1)} minutes per 20 nm, found 80% of the time "
+        "([season gate](docs/season_gate.md), from rule-off days only). DESIGN.md's limits: 12 or less, continue; 12 "
+        f"to 20, continue and also add April and May 2024; above 20, description only. {fmt(det, 1)} falls under the "
+        f"12-to-20 limit, so: **{branch(det)}**.",
+        f"- **Days around May 1, 2026 left out: {mw['days_left_out']}** of {mw['days_in_window']} "
+        f"({mw['slow_zone_days_left_out']} slow-zone days, {len(mw['days_under_3_crossings'])} days with under 3 "
+        "crossings). What is left out near the switch is crossings, not days: "
+        f"{mw['left_out_within_6_hours_of_switch']} "
+        f"within 6 hours of it. With {mw['left_out_at_data_edge']} cut short by the edge of the data and "
+        f"{mw['left_out_under_5_knots_outside']} under 5 knots outside, that leaves {fmt(mw['crossings_used'])} of "
+        f"{fmt(mw['crossings_cargo'])} cargo crossings.",
         "",
         "| Estimate | Extra minutes per 20 nm (95% interval) |",
         "|---|---|",
-        *[f"| {n} | {ci(r)} |" for n, r in rows if r is not None],
+        *[
+            f"| {n} | {ci(r[0])}"
+            + (f"; {ci(r[1])} without its one position jump" if len(r) > 1 and r[1] else "")
+            + " |"
+            for n, *r in rows
+            if r[0] is not None
+        ],  # fmt: skip
         "",
         "- **The two switches** are single events shared by every port: anything else that changed on November 1 or "
         "May 1 would look the same.",
@@ -197,7 +231,9 @@ def season_lines(se: dict, sc: dict, gate: dict) -> tuple[str, list[str]]:
         f"{sp['share_over_10_off']:.0%} in May; the inside band averaged {fmt(sd['inside_knots_on'], 1)} and "
         f"{fmt(sd['inside_knots_off'], 1)} knots.",
         "",
-        "Every season estimate, in plain words: [docs/results.md](docs/results.md).",
+        "Every season estimate, in plain words: [docs/results.md](docs/results.md). Crossings in the season "
+        "data hold a position jump (over 60 knots in a band) and are flagged, not dropped; one is in New York's "
+        "estimate, published as is, with the estimate without it beside it.",
         "",
         "![Season results](docs/img/season_all_results.png)",
         "",
@@ -411,13 +447,14 @@ def main(argv=None) -> int:
     gold = a.data / "gold"
     if (gold / "season_effects.json").exists() and (gold / "season_charts.json").exists():
         for f in ("season_effects.json", "season_effects.csv", "season_charts.json", "effects_all.csv",
-                  "season_fake_switches.csv"):  # fmt: skip
+                  "season_fake_switches.csv", "season_main_window.json"):  # fmt: skip
             if (gold / f).exists():
                 shutil.copy(gold / f, res / f)
         season = season_lines(
             json.loads((res / "season_effects.json").read_text()),
             json.loads((res / "season_charts.json").read_text()),
             json.loads((ROOT / "docs" / "season_gate.json").read_text()),
+            json.loads((res / "season_main_window.json").read_text()),
         )
     text = render(s, e, g1, g2, charts, incidents(ROOT / "docs" / "incidents.md"), eng, season)
     (ROOT / "README.md").write_text(text)

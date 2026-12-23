@@ -1,0 +1,175 @@
+Task logs of the backfill test, from the scheduler's log folder (Airflow 3.4.1, LocalExecutor). Spark's start-up
+notices are left out.
+
+===== scheduled__2026-12-20T00:00:00+00:00 | build_crossings | attempt 1
+2026-12-23T17:10:20 info  2026-02: -m tenknots.crossings --start 2026-02-01 --end 2026-02-28 --zones CHES,NYNJ,DELB,MORE --include-rule-on --out /opt/tenknots/data/silver_season/2026-02
+2026-12-23T17:10:21 error Setting default log level to "WARN".
+2026-12-23T17:12:08 info  Including rule-on rows at 2026-12-23T17:10:20+00:00. DESIGN.md commit 6bcb9863e277ad067f8283984103aed6f90c8659, committed 2026-12-22T23:17:01-05:00, pushed.
+2026-12-23T17:12:08 info  Wrote 2463 crossings for CHES,NYNJ,DELB,MORE 2026-02-01..2026-02-28 to data/silver_season/2026-02
+2026-12-23T17:12:10 info  dropped 1 cut copies of crossings that span a month boundary
+2026-12-23T17:12:10 info  Done. Returned value was: ['2026-02']
+2026-12-23T17:12:10 info  Pushing xcom
+
+===== scheduled__2026-12-20T00:00:00+00:00 | check_freshness | attempt 1
+2026-12-23T17:12:16 info  Done. Returned value was: None
+
+===== scheduled__2026-12-20T00:00:00+00:00 | dbt_build | attempt 1
+2026-12-23T17:12:11 info  [0m17:12:11  Running with dbt=1.12.8
+2026-12-23T17:12:11 info  [0m17:12:11  Registered adapter: duckdb=1.12.0
+2026-12-23T17:12:11 info  [0m17:12:11  Unable to do partial parsing because profile has changed
+2026-12-23T17:12:12 info  [0m17:12:12  Found 12 models, 41 data tests, 7 sources, 534 macros, 5 unit tests
+2026-12-23T17:12:12 info  [0m17:12:12
+2026-12-23T17:12:12 info  [0m17:12:12  Concurrency: 4 threads (target='local')
+2026-12-23T17:12:12 info  [0m17:12:12
+2026-12-23T17:12:12 info  [0m17:12:12  1 of 58 START sql view model main.base_spark_crossing .......................... [RUN]
+2026-12-23T17:12:12 info  [0m17:12:12  2 of 58 START sql table model main.dim_zone .................................... [RUN]
+2026-12-23T17:12:12 info  [0m17:12:12  3 of 58 START sql table model main.mart_effect ................................. [RUN]
+2026-12-23T17:12:12 info  [0m17:12:12  4 of 58 START sql view model main.stg_slow_zone ................................ [RUN]
+2026-12-23T17:12:12 info  [0m17:12:12  4 of 58 OK created sql view model main.stg_slow_zone ........................... [[32mOK[0m in 0.13s]
+2026-12-23T17:12:12 info  [0m17:12:12  5 of 58 START sql view model main.stg_slow_zone_port ........................... [RUN]
+2026-12-23T17:12:12 info  [0m17:12:12  2 of 58 OK created sql table model main.dim_zone ............................... [[32mOK 4[0m in 0.14s]
+2026-12-23T17:12:12 info  [0m17:12:12  6 of 58 START sql view model main.stg_waves .................................... [RUN]
+2026-12-23T17:12:12 info  [0m17:12:12  3 of 58 OK created sql table model main.mart_effect ............................ [[32mOK 57[0m in 0.15s]
+2026-12-23T17:12:12 info  [0m17:12:12  1 of 58 OK created sql view model main.base_spark_crossing ..................... [[32mOK[0m in 0.16s]
+2026-12-23T17:12:12 info  [0m17:12:12  7 of 58 START test not_null_stg_slow_zone_slow_zone_id ......................... [RUN]
+2026-12-23T17:12:12 info  [0m17:12:12  8 of 58 START test not_null_stg_slow_zone_source_url ........................... [RUN]
+2026-12-23T17:12:13 info  [0m17:12:13  5 of 58 OK created sql view model main.stg_slow_zone_port ...................... [[32mOK[0m in 0.05s]
+2026-12-23T17:12:13 info  [0m17:12:13  9 of 58 START test unique_stg_slow_zone_slow_zone_id ........................... [RUN]
+2026-12-23T17:12:13 info  [0m17:12:13  8 of 58 PASS not_null_stg_slow_zone_source_url ................................. [[32mPASS[0m in 0.04s]
+2026-12-23T17:12:13 info  [0m17:12:13  7 of 58 PASS not_null_stg_slow_zone_slow_zone_id ............................... [[32mPASS[0m in 0.05s]
+2026-12-23T17:12:13 info  [0m17:12:13  10 of 58 START test not_null_dim_zone_zone_id .................................. [RUN]
+2026-12-23T17:12:13 info  [0m17:12:13  6 of 58 OK created sql view model main.stg_waves ............................... [[32mOK[0m in 0.06s]
+2026-12-23T17:12:13 info  [0m17:12:13  11 of 58 START test unique_dim_zone_zone_id .................................... [RUN]
+2026-12-23T17:12:13 info  [0m17:12:13  12 of 58 START test accepted_values_mart_effect_analysis__first_window__season . [RUN]
+2026-12-23T17:12:13 info  [0m17:12:13  9 of 58 PASS unique_stg_slow_zone_slow_zone_id ................................. [[32mPASS[0m in 0.03s]
+2026-12-23T17:12:13 info  [0m17:12:13  13 of 58 START test not_null_mart_effect_effect_id ............................. [RUN]
+2026-12-23T17:12:13 info  [0m17:12:13  10 of 58 PASS not_null_dim_zone_zone_id ........................................ [[32mPASS[0m in 0.03s]
+2026-12-23T17:12:13 info  [0m17:12:13  11 of 58 PASS unique_dim_zone_zone_id .......................................... [[32mPASS[0m in 0.03s]
+2026-12-23T17:12:13 info  [0m17:12:13  12 of 58 PASS accepted_values_mart_effect_analysis__first_window__season ....... [[32mPASS[0m in 0.02s]
+2026-12-23T17:12:13 info  [0m17:12:13  14 of 58 START test not_null_mart_effect_name .................................. [RUN]
+2026-12-23T17:12:13 info  [0m17:12:13  15 of 58 START test unique_mart_effect_effect_id ............................... [RUN]
+2026-12-23T17:12:13 info  [0m17:12:13  20 of 58 START unit_test stg_zone_crossing::local_day_around_the_november_2_clock_change  [RUN]
+2026-12-23T17:12:13 info  [0m17:12:13  13 of 58 PASS not_null_mart_effect_effect_id ................................... [[32mPASS[0m in 0.04s]
+2026-12-23T17:12:13 info  [0m17:12:13  16 of 58 START test relationships_stg_slow_zone_port_slow_zone_id__slow_zone_id__ref_stg_slow_zone_  [RUN]
+2026-12-23T17:12:13 info  [0m17:12:13  15 of 58 PASS unique_mart_effect_effect_id ..................................... [[32mPASS[0m in 0.04s]
+2026-12-23T17:12:13 info  [0m17:12:13  14 of 58 PASS not_null_mart_effect_name ........................................ [[32mPASS[0m in 0.04s]
+2026-12-23T17:12:13 info  [0m17:12:13  17 of 58 START test unique_combination_stg_slow_zone_port_slow_zone_id__zone_id  [RUN]
+2026-12-23T17:12:13 info  [0m17:12:13  18 of 58 START test not_null_stg_waves_hour_utc ................................ [RUN]
+2026-12-23T17:12:13 info  [0m17:12:13  16 of 58 PASS relationships_stg_slow_zone_port_slow_zone_id__slow_zone_id__ref_stg_slow_zone_  [[32mPASS[0m in 0.05s]
+2026-12-23T17:12:13 info  [0m17:12:13  19 of 58 START test unique_stg_waves_hour_utc .................................. [RUN]
+2026-12-23T17:12:13 info  [0m17:12:13  17 of 58 PASS unique_combination_stg_slow_zone_port_slow_zone_id__zone_id ...... [[32mPASS[0m in 0.05s]
+2026-12-23T17:12:13 info  [0m17:12:13  21 of 58 START sql table model main.dim_date ................................... [RUN]
+2026-12-23T17:12:13 info  [0m17:12:13  18 of 58 PASS not_null_stg_waves_hour_utc ...................................... [[32mPASS[0m in 0.06s]
+2026-12-23T17:12:13 info  [0m17:12:13  20 of 58 PASS stg_zone_crossing::local_day_around_the_november_2_clock_change .. [[32mPASS[0m in 0.12s]
+2026-12-23T17:12:13 info  [0m17:12:13  22 of 58 START unit_test stg_zone_crossing::ship_group_for_each_code_range ..... [RUN]
+2026-12-23T17:12:13 info  [0m17:12:13  19 of 58 PASS unique_stg_waves_hour_utc ........................................ [[32mPASS[0m in 0.04s]
+2026-12-23T17:12:13 info  [0m17:12:13  21 of 58 OK created sql table model main.dim_date .............................. [[32mOK 245[0m in 0.04s]
+2026-12-23T17:12:13 info  [0m17:12:13  23 of 58 START test accepted_values_dim_date_hours_in_day__23__24__25 .......... [RUN]
+2026-12-23T17:12:13 info  [0m17:12:13  24 of 58 START test not_null_dim_date_local_date ............................... [RUN]
+2026-12-23T17:12:13 info  [0m17:12:13  25 of 58 START test unique_dim_date_local_date ................................. [RUN]
+2026-12-23T17:12:13 info  [0m17:12:13  25 of 58 PASS unique_dim_date_local_date ....................................... [[32mPASS[0m in 0.03s]
+2026-12-23T17:12:13 info  [0m17:12:13  24 of 58 PASS not_null_dim_date_local_date ..................................... [[32mPASS[0m in 0.04s]
+2026-12-23T17:12:13 info  [0m17:12:13  23 of 58 PASS accepted_values_dim_date_hours_in_day__23__24__25 ................ [[32mPASS[0m in 0.04s]
+2026-12-23T17:12:13 info  [0m17:12:13  22 of 58 PASS stg_zone_crossing::ship_group_for_each_code_range ................ [[32mPASS[0m in 0.07s]
+2026-12-23T17:12:13 info  [0m17:12:13  26 of 58 START sql view model main.stg_zone_crossing ........................... [RUN]
+2026-12-23T17:12:13 info  [0m17:12:13  26 of 58 OK created sql view model main.stg_zone_crossing ...................... [[32mOK[0m in 0.03s]
+2026-12-23T17:12:13 info  [0m17:12:13  27 of 58 START test local_date_matches_spark ................................... [RUN]
+2026-12-23T17:12:13 info  [0m17:12:13  28 of 58 START test not_null_stg_zone_crossing_crossing_id ..................... [RUN]
+2026-12-23T17:12:13 info  [0m17:12:13  29 of 58 START test not_null_stg_zone_crossing_local_date ...................... [RUN]
+2026-12-23T17:12:13 info  [0m17:12:13  30 of 58 START test not_null_stg_zone_crossing_zone_id ......................... [RUN]
+2026-12-23T17:12:13 info  [0m17:12:13  30 of 58 PASS not_null_stg_zone_crossing_zone_id ............................... [[32mPASS[0m in 0.09s]
+2026-12-23T17:12:13 info  [0m17:12:13  31 of 58 START test ship_group_matches_spark ................................... [RUN]
+2026-12-23T17:12:13 info  [0m17:12:13  27 of 58 PASS local_date_matches_spark ......................................... [[32mPASS[0m in 0.27s]
+2026-12-23T17:12:13 info  [0m17:12:13  28 of 58 PASS not_null_stg_zone_crossing_crossing_id ........................... [[32mPASS[0m in 0.27s]
+2026-12-23T17:12:13 info  [0m17:12:13  32 of 58 START test unique_stg_zone_crossing_crossing_id ....................... [RUN]
+2026-12-23T17:12:13 info  [0m17:12:13  31 of 58 PASS ship_group_matches_spark ......................................... [[32mPASS[0m in 0.27s]
+2026-12-23T17:12:13 info  [0m17:12:13  29 of 58 PASS not_null_stg_zone_crossing_local_date ............................ [[32mPASS[0m in 0.43s]
+2026-12-23T17:12:13 info  [0m17:12:13  32 of 58 PASS unique_stg_zone_crossing_crossing_id ............................. [[32mPASS[0m in 0.21s]
+2026-12-23T17:12:13 info  [0m17:12:13  33 of 58 START sql table model main.dim_vessel ................................. [RUN]
+2026-12-23T17:12:13 info  [0m17:12:13  34 of 58 START unit_test fct_zone_crossing::position_jump_is_over_60_knots_in_either_band  [RUN]
+2026-12-23T17:12:13 info  [0m17:12:13  34 of 58 PASS fct_zone_crossing::position_jump_is_over_60_knots_in_either_band . [[32mPASS[0m in 0.09s]
+2026-12-23T17:12:13 info  [0m17:12:13  35 of 58 START unit_test fct_zone_crossing::slow_zone_day_counts_from_announcement_to_end  [RUN]
+2026-12-23T17:12:13 info  [0m17:12:13  33 of 58 OK created sql table model main.dim_vessel ............................ [[32mOK 4187[0m in 0.19s]
+2026-12-23T17:12:13 info  [0m17:12:13  36 of 58 START test not_null_dim_vessel_mmsi ................................... [RUN]
+2026-12-23T17:12:13 info  [0m17:12:13  37 of 58 START test unique_dim_vessel_mmsi ..................................... [RUN]
+2026-12-23T17:12:13 info  [0m17:12:13  36 of 58 PASS not_null_dim_vessel_mmsi ......................................... [[32mPASS[0m in 0.02s]
+2026-12-23T17:12:13 info  [0m17:12:13  37 of 58 PASS unique_dim_vessel_mmsi ........................................... [[32mPASS[0m in 0.02s]
+2026-12-23T17:12:13 info  [0m17:12:13  35 of 58 PASS fct_zone_crossing::slow_zone_day_counts_from_announcement_to_end . [[32mPASS[0m in 0.12s]
+2026-12-23T17:12:13 info  [0m17:12:13  38 of 58 START unit_test fct_zone_crossing::slow_crawl_is_under_2_knots_in_either_band  [RUN]
+2026-12-23T17:12:14 info  [0m17:12:14  38 of 58 PASS fct_zone_crossing::slow_crawl_is_under_2_knots_in_either_band .... [[32mPASS[0m in 0.05s]
+2026-12-23T17:12:14 info  [0m17:12:14  39 of 58 START sql table model main.fct_zone_crossing .......................... [RUN]
+2026-12-23T17:12:14 info  [0m17:12:14  39 of 58 OK created sql table model main.fct_zone_crossing ..................... [[32mOK 22264[0m in 0.18s]
+2026-12-23T17:12:14 info  [0m17:12:14  40 of 58 START test not_null_fct_zone_crossing_crossing_id ..................... [RUN]
+2026-12-23T17:12:14 info  [0m17:12:14  41 of 58 START test not_null_fct_zone_crossing_local_date ...................... [RUN]
+2026-12-23T17:12:14 info  [0m17:12:14  42 of 58 START test not_null_fct_zone_crossing_zone_id ......................... [RUN]
+2026-12-23T17:12:14 info  [0m17:12:14  43 of 58 START test relationships_fct_zone_crossing_local_date__local_date__ref_dim_date_  [RUN]
+2026-12-23T17:12:14 info  [0m17:12:14  40 of 58 PASS not_null_fct_zone_crossing_crossing_id ........................... [[32mPASS[0m in 0.03s]
+2026-12-23T17:12:14 info  [0m17:12:14  41 of 58 PASS not_null_fct_zone_crossing_local_date ............................ [[32mPASS[0m in 0.03s]
+2026-12-23T17:12:14 info  [0m17:12:14  42 of 58 PASS not_null_fct_zone_crossing_zone_id ............................... [[32mPASS[0m in 0.03s]
+2026-12-23T17:12:14 info  [0m17:12:14  44 of 58 START test relationships_fct_zone_crossing_zone_id__zone_id__ref_dim_zone_  [RUN]
+2026-12-23T17:12:14 info  [0m17:12:14  43 of 58 PASS relationships_fct_zone_crossing_local_date__local_date__ref_dim_date_  [[32mPASS[0m in 0.03s]
+2026-12-23T17:12:14 info  [0m17:12:14  45 of 58 START test row_count_matches_spark .................................... [RUN]
+2026-12-23T17:12:14 info  [0m17:12:14  46 of 58 START test slow_zone_days_match_python ................................ [RUN]
+2026-12-23T17:12:14 info  [0m17:12:14  47 of 58 START test unique_fct_zone_crossing_crossing_id ....................... [RUN]
+2026-12-23T17:12:14 info  [0m17:12:14  44 of 58 PASS relationships_fct_zone_crossing_zone_id__zone_id__ref_dim_zone_ .. [[32mPASS[0m in 0.03s]
+2026-12-23T17:12:14 info  [0m17:12:14  48 of 58 START test value_between_fct_zone_crossing_in_knots__60__1 ............ [RUN]
+2026-12-23T17:12:14 info  [0m17:12:14  47 of 58 PASS unique_fct_zone_crossing_crossing_id ............................. [[32mPASS[0m in 0.03s]
+2026-12-23T17:12:14 info  [0m17:12:14  49 of 58 START test value_between_fct_zone_crossing_in_knots_by_distance__60__1  [RUN]
+2026-12-23T17:12:14 info  [0m17:12:14  48 of 58 PASS value_between_fct_zone_crossing_in_knots__60__1 .................. [[32mPASS[0m in 0.03s]
+2026-12-23T17:12:14 info  [0m17:12:14  46 of 58 PASS slow_zone_days_match_python ...................................... [[32mPASS[0m in 0.05s]
+2026-12-23T17:12:14 info  [0m17:12:14  50 of 58 START test value_between_fct_zone_crossing_in_minutes_per_20nm__600__20  [RUN]
+2026-12-23T17:12:14 info  [0m17:12:14  49 of 58 PASS value_between_fct_zone_crossing_in_knots_by_distance__60__1 ...... [[32mPASS[0m in 0.03s]
+2026-12-23T17:12:14 info  [0m17:12:14  51 of 58 START test value_between_fct_zone_crossing_out_knots__60__1 ........... [RUN]
+2026-12-23T17:12:14 info  [0m17:12:14  52 of 58 START test value_between_fct_zone_crossing_out_knots_by_distance__60__1  [RUN]
+2026-12-23T17:12:14 info  [0m17:12:14  51 of 58 PASS value_between_fct_zone_crossing_out_knots__60__1 ................. [[32mPASS[0m in 0.05s]
+2026-12-23T17:12:14 info  [0m17:12:14  50 of 58 PASS value_between_fct_zone_crossing_in_minutes_per_20nm__600__20 ..... [[32mPASS[0m in 0.06s]
+2026-12-23T17:12:14 info  [0m17:12:14  52 of 58 PASS value_between_fct_zone_crossing_out_knots_by_distance__60__1 ..... [[32mPASS[0m in 0.03s]
+2026-12-23T17:12:14 info  [0m17:12:14  53 of 58 START test value_between_fct_zone_crossing_out_minutes_per_20nm__600__20  [RUN]
+2026-12-23T17:12:14 info  [0m17:12:14  45 of 58 PASS row_count_matches_spark .......................................... [[32mPASS[0m in 0.14s]
+2026-12-23T17:12:14 info  [0m17:12:14  53 of 58 PASS value_between_fct_zone_crossing_out_minutes_per_20nm__600__20 .... [[32mPASS[0m in 0.02s]
+2026-12-23T17:12:14 info  [0m17:12:14  54 of 58 START sql table model main.fct_daily_gap .............................. [RUN]
+2026-12-23T17:12:14 info  [0m17:12:14  55 of 58 START sql table model main.mart_speed_share ........................... [RUN]
+2026-12-23T17:12:14 info  [0m17:12:14  55 of 58 OK created sql table model main.mart_speed_share ...................... [[32mOK 252[0m in 0.03s]
+2026-12-23T17:12:14 info  [0m17:12:14  56 of 58 START test unique_combination_mart_speed_share_zone_id__ship_group__month  [RUN]
+2026-12-23T17:12:14 info  [0m17:12:14  57 of 58 START test value_between_mart_speed_share_share_miles_over_10_knots__1__0  [RUN]
+2026-12-23T17:12:14 info  [0m17:12:14  54 of 58 OK created sql table model main.fct_daily_gap ......................... [[32mOK 4567[0m in 0.05s]
+2026-12-23T17:12:14 info  [0m17:12:14  57 of 58 PASS value_between_mart_speed_share_share_miles_over_10_knots__1__0 ... [[32mPASS[0m in 0.02s]
+2026-12-23T17:12:14 info  [0m17:12:14  56 of 58 PASS unique_combination_mart_speed_share_zone_id__ship_group__month ... [[32mPASS[0m in 0.02s]
+2026-12-23T17:12:14 info  [0m17:12:14  58 of 58 START test unique_combination_fct_daily_gap_zone_id__ship_group__local_date  [RUN]
+2026-12-23T17:12:14 info  [0m17:12:14  58 of 58 PASS unique_combination_fct_daily_gap_zone_id__ship_group__local_date . [[32mPASS[0m in 0.01s]
+2026-12-23T17:12:14 info  [0m17:12:14
+2026-12-23T17:12:14 info  [0m17:12:14  Finished running 7 table models, 41 data tests, 5 unit tests, 5 view models in 0 hours 0 minutes and 1.74 seconds (1.74s).
+2026-12-23T17:12:14 info  [0m17:12:14
+2026-12-23T17:12:14 info  [0m17:12:14  [32mCompleted successfully[0m
+2026-12-23T17:12:14 info  [0m17:12:14
+2026-12-23T17:12:14 info  [0m17:12:14  Done. PASS=58 WARN=0 ERROR=0 SKIP=0 NO-OP=0 REUSED=0 TOTAL=58
+2026-12-23T17:12:14 info  Done. Returned value was: None
+
+===== scheduled__2026-12-20T00:00:00+00:00 | find_missing_days | attempt 1
+2026-12-23T17:09:54 info  Done. Returned value was: ['2026-02-10', '2026-02-11', '2026-02-12']
+2026-12-23T17:09:54 info  Pushing xcom
+
+===== scheduled__2026-12-20T00:00:00+00:00 | load_day [0] | attempt 1
+2026-12-23T17:10:07 info  2026-12-23T17:10:07Z 2026-02-10 ok rows_total=7594930 rows_region=872995 bytes=215800567 12s free=25GB
+2026-12-23T17:10:07 info  2026-12-23T17:10:07Z finished 2026-02-10..2026-02-10: 0 not ok
+2026-12-23T17:10:07 info  Done. Returned value was: 2026-02-10
+2026-12-23T17:10:07 info  Pushing xcom
+
+===== scheduled__2026-12-20T00:00:00+00:00 | load_day [1] | attempt 1
+2026-12-23T17:10:15 info  2026-12-23T17:10:15Z 2026-02-11 ok rows_total=7233793 rows_region=813984 bytes=207546517 20s free=25GB
+2026-12-23T17:10:15 info  2026-12-23T17:10:15Z finished 2026-02-11..2026-02-11: 0 not ok
+2026-12-23T17:10:15 info  Done. Returned value was: 2026-02-11
+2026-12-23T17:10:15 info  Pushing xcom
+
+===== scheduled__2026-12-20T00:00:00+00:00 | load_day [2] | attempt 1
+2026-12-23T17:10:19 info  2026-12-23T17:10:19Z 2026-02-12 ok rows_total=7603708 rows_region=902996 bytes=214476367 11s free=25GB
+2026-12-23T17:10:19 info  2026-12-23T17:10:19Z finished 2026-02-12..2026-02-12: 0 not ok
+2026-12-23T17:10:19 info  Done. Returned value was: 2026-02-12
+2026-12-23T17:10:19 info  Pushing xcom
+
+===== backfill_test_1 | check_freshness | attempt 1
+2026-12-23T17:12:22 info  Done. Returned value was: None
+
+===== backfill_test_1 | find_missing_days | attempt 1
+2026-12-23T17:12:18 info  Done. Returned value was: []
+2026-12-23T17:12:18 info  Pushing xcom
