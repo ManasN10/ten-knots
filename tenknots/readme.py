@@ -107,7 +107,84 @@ def fmt(x: float, d: int = 0) -> str:
     return f"{x:,.{d}f}".replace("-", "−")
 
 
-def render(s: dict, e: dict, g1: dict, g2: dict, charts: dict, incidents: list[str], eng=None) -> str:
+def season_lines(se: dict, sc: dict, gate: dict) -> tuple[str, list[str]]:
+    """The season answer and its section, from data/gold/season_effects.json and season_charts.json."""
+
+    def get(name, spec="main", zone="CHES", rule=True):
+        r = [x for x in se["effects"] if x["name"] == name and x["spec"] == spec and x["zone"] == zone
+             and x["five_knot_rule"] == rule]  # fmt: skip
+        return r[0] if r else None
+
+    def ci(r, d=1):
+        if r is None or r["effect"] is None:
+            return "not estimable"
+        return f"{fmt(r['effect'], d)} ({fmt(r['low'], d)} to {fmt(r['high'], d)})"
+
+    m, det = get("estimate"), gate["main"]["detectable"]
+    if det <= 20 and m["effect"] is not None:
+        answer = (
+            f"At the Chesapeake Bay entrance, the seasonal 10-knot rule added about **{fmt(m['effect'], 1)} minutes "
+            f"per 20 nautical miles** to cargo ships' trips (95% interval {fmt(m['low'], 1)} to {fmt(m['high'], 1)}), "
+            "measured as the rule switched off on May 1, 2026. A 2020 government study of 2017 data implies about 33."
+        )
+    else:
+        answer = (
+            f"With the rule on, cargo ships took {ci(m)} more minutes per 20 nautical miles inside the zone than just "
+            f"outside it, April against May 2026. Description only: this window could detect only about {fmt(det)}."
+        )
+    f, sp, sd = se.get("fake_switches") or {}, sc["speed_spread"], sc["speed_distance"]
+    check = get("switch_check_under_5_knots_outside", rule=False)
+    rows = [("April-May 2026 (main)", get("estimate")), ("April-May 2026, no 5-knot rule", get("estimate", rule=False)),
+            ("Both 2025-26 windows pooled", get("estimate", "pooled")),
+            ("October-November 2025, new rules", get("estimate", "on_switch")),
+            ("April-May 2024 (extension)", get("estimate", "april_may_2024")),
+            ("April-May 2024 and 2026 pooled (extension)", get("estimate", "april_may_both_years")),
+            ("New York, April-May 2026", get("other_port", zone="NYNJ")),
+            ("Delaware Bay, April-May 2026", get("other_port", zone="DELB")),
+            ("Morehead City, April-May 2026", get("other_port", zone="MORE"))]  # fmt: skip
+    lines = [
+        "## The season result",
+        "",
+        f"The plan was amended before April was opened ([DESIGN.md](DESIGN.md), commit `{se['amendment_commit'][:7]}`) "
+        "to add the switch-off on May 1, 2026. One rule in it, leaving out ships under 5 knots outside the zone "
+        "(waiting offshore), was chosen after the November result was seen, so the unseen April-May window carries "
+        f"the main result. That window could detect {fmt(det, 1)} minutes ([season gate](docs/season_gate.md)).",
+        "",
+        "| Estimate | Extra minutes per 20 nm (95% interval) |",
+        "|---|---|",
+        *[f"| {n} | {ci(r)} |" for n, r in rows if r is not None],
+        "",
+        "- **The two switches** are single events shared by every port: anything else that changed on November 1 or "
+        "May 1 would look the same.",
+        f"- **The 5-knot rule** didn't change who was left out at the switch: {check['note'].lower()} "
+        f"(change {ci(check)} points).",
+        *(
+            [
+                f"- **Fake switches** in winter, when the rule never changes: {f['fakes']} of them ranged from "
+                f"{fmt(f['effect_min'], 1)} to {fmt(f['effect_max'], 1)}; "
+                f"{f['share_at_least_as_large_as_real']:.0%} were "
+                "as large as the real one."
+            ]
+            if f
+            else []
+        ),  # fmt: skip
+        f"- **Speeds:** {sp['share_over_10_on']:.0%} of inside-zone cargo miles were above 10 knots in April, "
+        f"{sp['share_over_10_off']:.0%} in May; the inside band averaged {fmt(sd['inside_knots_on'], 1)} and "
+        f"{fmt(sd['inside_knots_off'], 1)} knots.",
+        "",
+        "Every season estimate, in plain words: [docs/results.md](docs/results.md).",
+        "",
+        "![Season results](docs/img/season_all_results.png)",
+        "",
+        "![Speed spread, April against May](docs/img/season_speed_spread.png)",
+        "",
+        "## The first window (switch-on, November 2025)",
+        "",
+    ]
+    return answer, lines
+
+
+def render(s: dict, e: dict, g1: dict, g2: dict, charts: dict, incidents: list[str], eng=None, season=None) -> str:
     eff = {r["name"]: r for r in e["effects"]}
     main, knots = eff["main"], eff["knots"]
     desc = e["descriptive"]
@@ -151,8 +228,10 @@ def render(s: dict, e: dict, g1: dict, g2: dict, charts: dict, incidents: list[s
         "",
         "## The question and the answer",
         "",
+        *([season[0], "", "The first window, published before the season, said:", ""] if season else []),
         answer,
         "",
+        *(season[1] if season else []),
         "## Three measured numbers",
         "",
         "| | |",
@@ -256,7 +335,10 @@ def render(s: dict, e: dict, g1: dict, g2: dict, charts: dict, incidents: list[s
         "",
         "## Where each number comes from",
         "",
-        "Positions and crossings: `docs/results/summary.json`. Estimates and before-and-after numbers: "
+        "Season estimates: `docs/results/season_effects.json` (every estimate, both analyses: "
+        "`docs/results/effects_all.csv`); season charts: `docs/results/season_charts.json`; season gate: "
+        "`docs/season_gate.json`. Positions and crossings: `docs/results/summary.json`. Estimates and "
+        "before-and-after numbers: "
         "`docs/results/effects.json`. Chart numbers: `docs/results/charts.json`. Gates: `docs/gate1.json`, "
         "`docs/gate2.json`. Season files: the load manifest, copied into `summary.json`. Engines and storage: "
         "`docs/engine_match.json`, `docs/results/engines.csv`, `docs/results/benchmark_results.csv`. All are written "
@@ -298,7 +380,20 @@ def main(argv=None) -> int:
         pd.read_csv(res / "engines.csv"),
         json.loads((ROOT / "docs" / "engine_match.json").read_text()),
     )
-    (ROOT / "README.md").write_text(render(s, e, g1, g2, charts, incidents(ROOT / "docs" / "incidents.md"), eng))
+    season = None
+    gold = a.data / "gold"
+    if (gold / "season_effects.json").exists() and (gold / "season_charts.json").exists():
+        for f in ("season_effects.json", "season_effects.csv", "season_charts.json", "effects_all.csv",
+                  "season_fake_switches.csv"):  # fmt: skip
+            if (gold / f).exists():
+                shutil.copy(gold / f, res / f)
+        season = season_lines(
+            json.loads((res / "season_effects.json").read_text()),
+            json.loads((res / "season_charts.json").read_text()),
+            json.loads((ROOT / "docs" / "season_gate.json").read_text()),
+        )
+    text = render(s, e, g1, g2, charts, incidents(ROOT / "docs" / "incidents.md"), eng, season)
+    (ROOT / "README.md").write_text(text)
     print("README.md written")
     return 0
 

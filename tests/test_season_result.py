@@ -42,3 +42,13 @@ def test_daily_waves_join_files_split_at_a_utc_month_boundary(tmp_path):
     d = waves.daily(a, b)
     assert d.local_date.astype(str).tolist() == ["2026-04-30"]
     assert d.wave_height_m.iloc[0] == 1.5 and d.readings.iloc[0] == 2
+
+
+def test_a_window_counts_as_built_from_its_parquet_files(tmp_path, monkeypatch):
+    # Spark here writes no _SUCCESS marker, so availability must come from the files themselves.
+    monkeypatch.setattr(season_result, "WINDOWS_DIR", tmp_path)
+    assert not season_result.available("main")
+    part = tmp_path / "off_switch" / "fct_zone_crossing" / "zone_id=CHES"
+    part.mkdir(parents=True)
+    (part / "part-0.parquet").write_bytes(b"")
+    assert season_result.available("main") and not season_result.available("pooled")

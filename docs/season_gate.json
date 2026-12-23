@@ -1,1 +1,116 @@
-{}
+{
+  "main": {
+    "windows": [
+      "off_switch"
+    ],
+    "rule_off_crossings": 672,
+    "detectable": 15.41308505633765,
+    "cutoff": 2.622968829039842,
+    "sd_day": 5.080844100176495,
+    "sd_noise": 5.694620191300724,
+    "rho_plan": 0.5
+  },
+  "main_without_5_knot_rule": {
+    "windows": [
+      "off_switch"
+    ],
+    "rule_off_crossings": 697,
+    "detectable": 16.56127718587186,
+    "cutoff": 2.4080853543504896,
+    "sd_day": 2.8228783016457264,
+    "sd_noise": 9.575519207071013,
+    "rho_plan": 0.5
+  },
+  "pooled": {
+    "windows": [
+      "on_switch",
+      "off_switch"
+    ],
+    "rule_off_crossings": 1281,
+    "detectable": 10.171625413391894,
+    "cutoff": 2.543844032906868,
+    "sd_day": 4.1249146247165065,
+    "sd_noise": 6.1846151097185365,
+    "rho_plan": 0.5
+  },
+  "pooled_without_5_knot_rule": {
+    "windows": [
+      "on_switch",
+      "off_switch"
+    ],
+    "rule_off_crossings": 1347,
+    "detectable": 15.082448586184682,
+    "cutoff": 2.467725151349994,
+    "sd_day": 4.569449571263438,
+    "sd_noise": 11.082100828932408,
+    "rho_plan": 0.5
+  },
+  "on_switch": {
+    "windows": [
+      "on_switch"
+    ],
+    "rule_off_crossings": 609,
+    "detectable": 15.96349616161774,
+    "cutoff": 3.1370137667210565,
+    "sd_day": 3.171279033658274,
+    "sd_noise": 6.6385411791709,
+    "rho_plan": 0.8
+  },
+  "on_switch_without_5_knot_rule": {
+    "windows": [
+      "on_switch"
+    ],
+    "rule_off_crossings": 650,
+    "detectable": 27.78400199781572,
+    "cutoff": 2.8688299378528392,
+    "sd_day": 6.2113491128445775,
+    "sd_noise": 12.407068528877513,
+    "rho_plan": 0.5
+  },
+  "april_may_2024": {
+    "windows": [
+      "off_switch_2024"
+    ],
+    "rule_off_crossings": 579,
+    "detectable": 29.352884519312283,
+    "cutoff": 2.583886073323184,
+    "sd_day": 0.0,
+    "sd_noise": 7.841118450785319,
+    "rho_plan": 0.5
+  },
+  "april_may_2024_without_5_knot_rule": {
+    "windows": [
+      "off_switch_2024"
+    ],
+    "rule_off_crossings": 594,
+    "detectable": 35.59703660886271,
+    "cutoff": 2.5838860733231845,
+    "sd_day": 0.0,
+    "sd_noise": 9.509136329126267,
+    "rho_plan": 0.5
+  },
+  "april_may_both_years": {
+    "windows": [
+      "off_switch_2024",
+      "off_switch"
+    ],
+    "rule_off_crossings": 1251,
+    "detectable": 9.887657242501291,
+    "cutoff": 2.361571040646566,
+    "sd_day": 1.6561143947466312,
+    "sd_noise": 6.565192952827121,
+    "rho_plan": 0.5
+  },
+  "april_may_both_years_without_5_knot_rule": {
+    "windows": [
+      "off_switch_2024",
+      "off_switch"
+    ],
+    "rule_off_crossings": 1291,
+    "detectable": 13.54174205582126,
+    "cutoff": 2.333660515858204,
+    "sd_day": 0.7982381489626148,
+    "sd_noise": 9.551187272817293,
+    "rho_plan": 0.5
+  }
+}

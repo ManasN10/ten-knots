@@ -42,7 +42,7 @@ SPECS = {
 
 
 def available(spec: str) -> bool:
-    return all((WINDOWS_DIR / w / "fct_zone_crossing" / "_SUCCESS").exists() for w in SPECS[spec])
+    return all(any((WINDOWS_DIR / w / "fct_zone_crossing").glob("zone_id=CHES/*.parquet")) for w in SPECS[spec])
 
 
 def slow_days(zone: str) -> list:

@@ -35,7 +35,7 @@ def out_dir(variant: str = "main") -> Path:
 def run(windows: list[str], force: bool = False, variant: str = "main") -> None:
     for w in windows:
         dest = out_dir(variant) / w
-        if not force and (dest / "fct_zone_crossing" / "_SUCCESS").exists():
+        if not force and any((dest / "speed_profile").glob("*/*.parquet")):  # written last
             print(f"{w} already done", flush=True)
             continue
         start, end = inference.WINDOWS[w]
