@@ -90,3 +90,9 @@ def test_gate_measures_noise_without_the_excluded_days():
     wild = pd.Timestamp("2025-10-15").date()
     x.loc[x.local_date == wild, "in_elapsed_minutes_per_20nm"] += 500  # one wild day
     assert gate(x, exclude=[wild])["sd_day"] < gate(x)["sd_day"] / 2
+
+
+def test_rule_on_days_follow_each_windows_season():
+    idx = pd.to_datetime(["2025-10-31", "2025-11-01", "2026-04-30", "2026-05-01", "2024-04-30", "2024-05-01"])
+    win = ["on_switch", "on_switch", "off_switch", "off_switch", "off_switch_2024", "off_switch_2024"]
+    assert inference.rule_on_days(idx, win).tolist() == [False, True, True, False, True, False]

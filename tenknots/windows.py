@@ -23,6 +23,9 @@ ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "data" / "silver_windows"
 ZONES = "CHES,NYNJ,DELB,MORE"
 PAD_DAYS = 7
+# The 2024 extension: Chesapeake only, with the switch times of the 2023-24 season.
+ZONES_FOR = {"off_switch_2024": "CHES"}
+SWITCH_YEARS = {"off_switch_2024": -2}
 
 
 def out_dir(variant: str = "main") -> Path:
@@ -36,7 +39,8 @@ def run(windows: list[str], force: bool = False, variant: str = "main") -> None:
             print(f"{w} already done", flush=True)
             continue
         start, end = inference.WINDOWS[w]
-        cmd = [sys.executable, "-m", "tenknots.crossings", "--start", start, "--end", end, "--zones", ZONES,
+        cmd = [sys.executable, "-m", "tenknots.crossings", "--start", start, "--end", end,
+               "--zones", ZONES_FOR.get(w, ZONES), "--switch-years", str(SWITCH_YEARS.get(w, 0)),
                "--include-rule-on", "--pad-days", str(PAD_DAYS), "--variant", variant, "--out", str(dest)]  # fmt: skip
         print(f"{w}: {' '.join(cmd[1:])}", flush=True)
         subprocess.run(cmd, check=True, cwd=ROOT)
@@ -49,7 +53,7 @@ def report() -> None:
     for w in inference.WINDOWS:
         files = sorted((OUT / w).glob("fct_zone_crossing/*/*.parquet"))
         if not files:
-            raise SystemExit(f"no output for {w} yet")
+            continue
         names = ", ".join(f"'{f.as_posix()}'" for f in files)
         df = duckdb.sql(f"""
             SELECT zone_id, count(*) AS crossings, count(*) FILTER (WHERE ship_group = 'cargo') AS cargo,
@@ -70,7 +74,8 @@ def report() -> None:
         "| Window | Port | Crossings | Cargo | At a data edge | First day | Last day |",
         "|---|---|---|---|---|---|---|",
         *[
-            f"| {w} | {r.zone_id} | {r.crossings:,} | {r.cargo:,} | {r.at_edge} | {str(r.first_day)[:10]} | {str(r.last_day)[:10]} |"
+            f"| {w} | {r.zone_id} | {r.crossings:,} | {r.cargo:,} | {r.at_edge} | "
+            f"{str(r.first_day)[:10]} | {str(r.last_day)[:10]} |"
             for w, r in rows
         ],  # fmt: skip
         "",
@@ -81,7 +86,7 @@ def report() -> None:
 
 def main(argv=None) -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("--windows", default=",".join(inference.WINDOWS))
+    p.add_argument("--windows", default="on_switch,off_switch", help=f"any of {', '.join(inference.WINDOWS)}")
     p.add_argument("--report", action="store_true")
     p.add_argument("--force", action="store_true")
     p.add_argument("--variant", default="main", help="band edges for a secondary result (see tenknots.crossings)")

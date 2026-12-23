@@ -17,6 +17,7 @@ from tenknots import zones_check
 
 ROOT = Path(__file__).resolve().parents[1]
 SLOW = ROOT / "data_ref" / "slow_zones.csv"
+SLOW_2024 = ROOT / "data_ref" / "slow_zones_2024.csv"  # spring 2024, for the 2024 extension
 
 
 def outside_band(z) -> shapely.Polygon:
@@ -29,12 +30,14 @@ def box(row, z) -> shapely.Polygon:
     return shapely.box(min(x), min(y), max(x), max(y))
 
 
-def excluded_days(zone_id: str, start: dt.date, end: dt.date, count_from: str = "announced") -> pd.DataFrame:
+def excluded_days(
+    zone_id: str, start: dt.date, end: dt.date, count_from: str = "announced", table: Path = SLOW
+) -> pd.DataFrame:
     """Local days in [start, end] to leave out for zone_id, with the slow zone responsible."""
     z = pd.read_csv(zones_check.ZONES).set_index("zone_id").loc[zone_id]
     band = outside_band(z)
     rows = []
-    for r in pd.read_csv(SLOW).itertuples():
+    for r in pd.read_csv(table).itertuples():
         overlap = box(r, z).intersection(band).area / band.area
         if overlap <= 0:
             continue

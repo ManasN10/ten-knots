@@ -1,6 +1,6 @@
 """Container ships, inferred from where they dock (piece 4, step 4).
 
-    python -m tenknots.containers              # data_ref/container_ships.csv (MMSIs only)
+    python -m tenknots.containers              # data/container_ships.csv (MMSIs; not in the repo)
     python -m tenknots.containers --sample 30  # 30 labelled ships with names, for a hand check (private file)
 
 A cargo ship (codes 70-79) is called a container ship if it sat inside one of the Hampton Roads container
@@ -19,7 +19,7 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
 TERMINALS = ROOT / "data_ref" / "container_terminals.csv"
-OUT = ROOT / "data_ref" / "container_ships.csv"
+OUT = ROOT / "data" / "container_ships.csv"  # MMSIs identify ships: kept out of the repo
 MIN_STAY_MINUTES = 120
 
 
@@ -66,7 +66,7 @@ def main(argv=None) -> int:
     a = p.parse_args(argv)
     ships = label(a.data)
     ships[["mmsi", "stays", "longest_minutes"]].to_csv(OUT, index=False)
-    print(f"{len(ships)} cargo ships labelled container ships; data_ref/container_ships.csv")
+    print(f"{len(ships)} cargo ships labelled container ships; data/container_ships.csv")
     if a.sample:
         sample(a.data, ships, a.sample, a.private)
     return 0

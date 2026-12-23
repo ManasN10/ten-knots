@@ -22,7 +22,22 @@ def slow_crawl(x, outcome="elapsed_minutes_per_20nm"):
 WINDOWS = {
     "on_switch": ("2025-10-01", "2025-11-08"),
     "off_switch": ("2026-04-01", "2026-05-31"),
+    "off_switch_2024": ("2024-04-01", "2024-05-31"),  # the 2024 extension (DESIGN.md amendment)
 }
+# When the rule was on, for each window's season: [on, off) in local dates.
+RULE_ON = {
+    "on_switch": ("2025-11-01", "2026-05-01"),
+    "off_switch": ("2025-11-01", "2026-05-01"),
+    "off_switch_2024": ("2023-11-01", "2024-05-01"),
+}
+
+
+def rule_on_days(idx, windows) -> np.ndarray:
+    """Whether the rule was on, day by day, for days labelled with their window."""
+    a = np.array([RULE_ON[w][0] for w in windows], dtype="datetime64[D]")
+    b = np.array([RULE_ON[w][1] for w in windows], dtype="datetime64[D]")
+    d = np.asarray(idx, dtype="datetime64[D]")
+    return (d >= a) & (d < b)
 
 
 def daily_series(x, outcome="elapsed_minutes_per_20nm", windows=("on_switch",), exclude=(), min_crossings=3):
@@ -158,6 +173,6 @@ def gate(october, windows=("on_switch",), exclude=(), trend=True, **kw):
     idx = idx[0].append(idx[1:]) if len(idx) > 1 else idx[0]
     keep = ~idx.isin(pd.to_datetime(list(exclude)))
     idx, win = idx[keep], np.asarray(win)[keep]
-    on = (idx >= "2025-11-01") & (idx < "2026-05-01")
+    on = rule_on_days(idx, win)
     crit, mde = calibrate(design(idx, on, win, trend), _days(idx), _lags(len(idx)), noise)
     return {"cutoff": crit, "detectable": mde, **noise}

@@ -97,13 +97,22 @@ def spark_session(app: str = "ten-knots"):
     )
 
 
-def zone_table(spark, zones: list[str]):
-    """zones.csv with times read as text and cast in Spark, as the tests do."""
+def shift_years(ts: str, years: int) -> str:
+    """'2025-11-01 04:00:00' moved by whole years. The switches are November 1 and May 1 at local midnight,
+    04:00 UTC in every year, so only the year changes."""
+    return f"{int(ts[:4]) + years}{ts[4:]}"
+
+
+def zone_table(spark, zones: list[str], switch_years: int = 0):
+    """zones.csv with times read as text and cast in Spark, as the tests do. switch_years moves the rule's
+    switch times to another season (e.g. -2 for November 2023 to May 2024)."""
     import pandas as pd
     from pyspark.sql import functions as F
 
     z = pd.read_csv(ZONES, dtype={"on_utc": str, "off_utc": str}).drop(columns="line_status")
     z = z[z.zone_id.isin(zones)]
+    for c in ["on_utc", "off_utc"]:
+        z[c] = z[c].map(lambda s: shift_years(s, switch_years))
     if z.empty:
         raise SystemExit(f"no zones match {zones}")
     df = spark.createDataFrame(z)
@@ -170,14 +179,14 @@ def edge_sql(paths: list[str], spark=None) -> str:
 
 def build(
     spark, data: Path, start: dt.date, end: dt.date, zones: list[str], include_rule_on: bool, variant="main",
-    paths: list[str] | None = None, cache: bool = True, pad_days: int = 1,
+    paths: list[str] | None = None, cache: bool = True, pad_days: int = 1, switch_years: int = 0,
 ):  # fmt: skip
     """Register the views and return the three output DataFrames. `paths` overrides the local bronze files."""
     paths = paths if paths is not None else bronze_paths(data, start, end, pad_days)
     if not paths:
         raise SystemExit(f"no bronze files for {start}..{end} in {data / 'bronze'}")
     spark.read.parquet(*paths).select(*PING_COLS).createOrReplaceTempView("pings")
-    zone_table(spark, zones).createOrReplaceTempView("dim_zone")
+    zone_table(spark, zones, switch_years).createOrReplaceTempView("dim_zone")
     run_sql(spark, variant)
     # Every output reads int_crossings; compute it once
     if cache:
@@ -225,6 +234,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--variant", choices=sorted(VARIANTS), default="main", help="band edges for a secondary result")
     p.add_argument("--out", type=Path, help="output folder (default data/silver, or data/silver_<variant>)")
     p.add_argument("--pad-days", type=int, default=1, help="extra days loaded on each side, where they exist")
+    p.add_argument("--switch-years", type=int, default=0, help="move the switch times by whole years (2024: -2)")
     a = p.parse_args(argv)
 
     if a.include_rule_on:
@@ -242,7 +252,15 @@ def main(argv: list[str] | None = None) -> int:
     zones = [z.strip() for z in a.zones.split(",") if z.strip()]
     spark = spark_session()
     fct, histogram, profile = build(
-        spark, a.data, a.start, a.end, zones, a.include_rule_on, a.variant, pad_days=a.pad_days
+        spark,
+        a.data,
+        a.start,
+        a.end,
+        zones,
+        a.include_rule_on,
+        a.variant,
+        pad_days=a.pad_days,
+        switch_years=a.switch_years,
     )
     silver = a.out or silver_dir(a.data, a.variant)
     for name, df in [("fct_zone_crossing", fct), ("speed_histogram", histogram), ("speed_profile", profile)]:

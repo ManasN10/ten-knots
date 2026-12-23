@@ -22,7 +22,7 @@ import duckdb
 import numpy as np
 import pandas as pd
 
-from tenknots import crossings, inference
+from tenknots import crossings, inference, slow_zones
 from tenknots import estimate as first
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -35,8 +35,12 @@ SPECS = {"main": ("off_switch",), "pooled": ("on_switch", "off_switch"), "on_swi
 
 
 def slow_days(zone: str) -> list:
+    """Days left out for a slow zone in the outside band: the 2025-26 calendar, plus spring 2024."""
     c = pd.read_csv(CALENDAR, parse_dates=["local_date"])
-    return sorted(c[(c.zone_id == zone) & (c.status == "excluded")].local_date.dt.date)
+    days = set(c[(c.zone_id == zone) & (c.status == "excluded")].local_date.dt.date)
+    a, b = (pd.Timestamp(d).date() for d in inference.WINDOWS["off_switch_2024"])
+    days |= set(slow_zones.excluded_days(zone, a, b, table=slow_zones.SLOW_2024).local_date)
+    return sorted(days)
 
 
 def load(windows, zone: str = "CHES", group: str | None = "cargo", rule_off_only: bool = True) -> pd.DataFrame:
@@ -128,7 +132,7 @@ def write_gate(g: dict) -> None:
 
 SEASON_DIR = ROOT / "data" / "silver_season"
 WAVES_HOURLY = [ROOT / "data_ref" / "waves_44099_hourly.csv"]
-CONTAINERS = ROOT / "data_ref" / "container_ships.csv"
+CONTAINERS = ROOT / "data" / "container_ships.csv"
 OCT_1_11 = list(pd.date_range("2025-10-01", "2025-10-11").date)
 WINTER = (dt.date(2025, 11, 28), dt.date(2026, 4, 30))
 MIN = "minutes per 20 nm"
