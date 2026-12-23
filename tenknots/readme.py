@@ -34,14 +34,80 @@ def summarize(data: Path) -> dict:
         "positions_in_region": int(m.rows_region.astype(int).sum()),
         "crossings_all": int(len(fct)),
         "crossings_cargo": int((fct.ship_group == "cargo").sum()),
+        **season(data),
     }
+
+
+def season(data: Path) -> dict:
+    m = pd.DataFrame(load.read_manifest(data).values())
+    m = m[m.status == "ok"]
+    return {
+        "season_days": int(len(m)),
+        "season_first": str(m.date.min()),
+        "season_last": str(m.date.max()),
+        "season_positions_read": int(m.rows_total.astype(int).sum()),
+        "season_positions_kept": int(m.rows_region.astype(int).sum()),
+        "season_gb_downloaded": round(m.bytes.astype(int).sum() / 1e9, 1),
+    }
+
+
+QUERIES = {
+    "Q1": "one corridor, one day",
+    "Q2": "one corridor, all {days} days",
+    "Q3": "one ship, all {days} days",
+    "Q4": "the full crossing job, four ports",
+}
+
+
+def engineering(s: dict, bench: pd.DataFrame, engines: pd.DataFrame, match: dict) -> list[str]:
+    fct = next(r for r in match["tables"] if r["table"] == "fct_zone_crossing")
+    sec = bench.pivot(index="query", columns="layout", values="seconds")
+    days = int(bench.files_read.max())
+    lines = [
+        "## The engineering",
+        "",
+        f"The whole season is loaded: {s['season_days']} daily files ({s['season_first']} to {s['season_last']}, "
+        f"{fmt(s['season_gb_downloaded'], 1)} GB compressed), {fmt(s['season_positions_read'])} positions read and "
+        f"{fmt(s['season_positions_kept'])} kept for the East Coast.",
+        "",
+        f"**Two engines, one answer.** The same `sql/crossings.sql` run in Spark and in DuckDB on the first window "
+        f"gives the same {fmt(fct['spark_rows'])} crossings, every column within {match['tolerance']:g} "
+        f"(`docs/engine_match.md`). DuckDB took {fmt(match['duckdb_seconds'], 0)} seconds and Spark "
+        f"{fmt(match['spark_seconds'], 0)} on this laptop.",
+        "",
+        "**Loading NOAA's files** (compressed CSV to Parquet, same rows kept by both):",
+        "",
+        "| Days | DuckDB, seconds | Spark, seconds |",
+        "|---|---|---|",
+        *[f"| {int(r.days)} | {fmt(r.duckdb_seconds, 1)} | {fmt(r.spark_seconds, 1)} |" for r in engines.itertuples()],
+        "",
+        ("DuckDB is faster at every size here. " if (engines.duckdb_seconds < engines.spark_seconds).all() else "")
+        + "Spark is used for the crossing job because the same SQL runs "
+        "unchanged on a cluster (`infra/`) when the data outgrows one machine.",
+        "",
+        f"**Storage layout** (`docs/benchmark.md`): {days} days of national positions, the same rows stored "
+        "three ways, median seconds in local Spark:",
+        "",
+        "| Query | A: unsorted | B: by ship, time | C: by H3 cell |",
+        "|---|---|---|---|",
+        *[
+            f"| {q}: {name.format(days=days)} | " + " | ".join(fmt(sec.loc[q, lay], 2) for lay in "ABC") + " |"
+            for q, name in QUERIES.items()
+        ],  # fmt: skip
+        "",
+        f"Sorting by place makes the corridor queries fastest, but the one-ship query is "
+        f"{sec.loc['Q3', 'C'] / sec.loc['Q3', 'B']:.0f} times faster sorted by ship: no single order wins every "
+        "query. The full crossing job reads everything, so layout barely changes it.",
+        "",
+    ]
+    return lines
 
 
 def fmt(x: float, d: int = 0) -> str:
     return f"{x:,.{d}f}".replace("-", "−")
 
 
-def render(s: dict, e: dict, g1: dict, g2: dict, charts: dict, incidents: list[str]) -> str:
+def render(s: dict, e: dict, g1: dict, g2: dict, charts: dict, incidents: list[str], eng=None) -> str:
     eff = {r["name"]: r for r in e["effects"]}
     main, knots = eff["main"], eff["knots"]
     desc = e["descriptive"]
@@ -159,6 +225,7 @@ def render(s: dict, e: dict, g1: dict, g2: dict, charts: dict, incidents: list[s
         "",
         "![All results](docs/img/all_results.png)",
         "",
+        *(eng or []),
         "## Run it yourself",
         "",
         "Needs Python 3.12 or 3.13 and Java 17 or 21. The sample is a made-up season, so nothing is downloaded.",
@@ -191,7 +258,9 @@ def render(s: dict, e: dict, g1: dict, g2: dict, charts: dict, incidents: list[s
         "",
         "Positions and crossings: `docs/results/summary.json`. Estimates and before-and-after numbers: "
         "`docs/results/effects.json`. Chart numbers: `docs/results/charts.json`. Gates: `docs/gate1.json`, "
-        "`docs/gate2.json`. All are written by the code; `make readme` rebuilds this file from them.",
+        "`docs/gate2.json`. Season files: the load manifest, copied into `summary.json`. Engines and storage: "
+        "`docs/engine_match.json`, `docs/results/engines.csv`, `docs/results/benchmark_results.csv`. All are written "
+        "by the code; `make readme` rebuilds this file from them.",
         "",
         f"Design committed before any rule-on result: `{e['design_commit'][:7]}`.",
         "",
@@ -223,7 +292,13 @@ def main(argv=None) -> int:
     g1 = json.loads((ROOT / "docs" / "gate1.json").read_text())
     g2 = json.loads((ROOT / "docs" / "gate2.json").read_text())
     charts = json.loads((res / "charts.json").read_text())
-    (ROOT / "README.md").write_text(render(s, e, g1, g2, charts, incidents(ROOT / "docs" / "incidents.md")))
+    eng = engineering(
+        s,
+        pd.read_csv(res / "benchmark_results.csv"),
+        pd.read_csv(res / "engines.csv"),
+        json.loads((ROOT / "docs" / "engine_match.json").read_text()),
+    )
+    (ROOT / "README.md").write_text(render(s, e, g1, g2, charts, incidents(ROOT / "docs" / "incidents.md"), eng))
     print("README.md written")
     return 0
 

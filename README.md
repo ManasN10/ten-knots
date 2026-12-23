@@ -68,6 +68,33 @@ Every secondary result named in `DESIGN.md`, whatever it shows:
 
 ![All results](docs/img/all_results.png)
 
+## The engineering
+
+The whole season is loaded: 243 daily files (2025-10-01 to 2026-05-31, 57.6 GB compressed), 1,993,062,790 positions read and 269,048,248 kept for the East Coast.
+
+**Two engines, one answer.** The same `sql/crossings.sql` run in Spark and in DuckDB on the first window gives the same 1,435 crossings, every column within 5e-07 (`docs/engine_match.md`). DuckDB took 16 seconds and Spark 339 on this laptop.
+
+**Loading NOAA's files** (compressed CSV to Parquet, same rows kept by both):
+
+| Days | DuckDB, seconds | Spark, seconds |
+|---|---|---|
+| 1 | 1.1 | 11.4 |
+| 5 | 5.2 | 13.9 |
+| 30 | 30.7 | 56.7 |
+
+DuckDB is faster at every size here. Spark is used for the crossing job because the same SQL runs unchanged on a cluster (`infra/`) when the data outgrows one machine.
+
+**Storage layout** (`docs/benchmark.md`): 30 days of national positions, the same rows stored three ways, median seconds in local Spark:
+
+| Query | A: unsorted | B: by ship, time | C: by H3 cell |
+|---|---|---|---|
+| Q1: one corridor, one day | 1.46 | 1.20 | 0.59 |
+| Q2: one corridor, all 30 days | 8.86 | 8.87 | 1.72 |
+| Q3: one ship, all 30 days | 10.34 | 0.70 | 3.42 |
+| Q4: the full crossing job, four ports | 295.55 | 323.83 | 290.00 |
+
+Sorting by place makes the corridor queries fastest, but the one-ship query is 5 times faster sorted by ship: no single order wins every query. The full crossing job reads everything, so layout barely changes it.
+
 ## Run it yourself
 
 Needs Python 3.12 or 3.13 and Java 17 or 21. The sample is a made-up season, so nothing is downloaded.
@@ -97,6 +124,6 @@ More in [docs/incidents.md](docs/incidents.md).
 
 ## Where each number comes from
 
-Positions and crossings: `docs/results/summary.json`. Estimates and before-and-after numbers: `docs/results/effects.json`. Chart numbers: `docs/results/charts.json`. Gates: `docs/gate1.json`, `docs/gate2.json`. All are written by the code; `make readme` rebuilds this file from them.
+Positions and crossings: `docs/results/summary.json`. Estimates and before-and-after numbers: `docs/results/effects.json`. Chart numbers: `docs/results/charts.json`. Gates: `docs/gate1.json`, `docs/gate2.json`. Season files: the load manifest, copied into `summary.json`. Engines and storage: `docs/engine_match.json`, `docs/results/engines.csv`, `docs/results/benchmark_results.csv`. All are written by the code; `make readme` rebuilds this file from them.
 
 Design committed before any rule-on result: `b7a48a6`.
