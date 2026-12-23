@@ -77,6 +77,8 @@ def write(s: pd.DataFrame, runs: pd.DataFrame) -> None:
         return "| " + " | ".join(cells) + " |"
 
     days = len(pd.date_range(p["start"], p["end"]))
+    slept = sorted({d.name.rsplit("_", 1)[0] if d.name.count("_") == 3 else d.name
+                    for d in (BENCH / "slept").glob("*") if d.is_dir()})  # fmt: skip
     lines = [
         "# Storage benchmark",
         "",
@@ -88,6 +90,16 @@ def write(s: pd.DataFrame, runs: pd.DataFrame) -> None:
                 "(`make bench-run`) has not been done yet, so these numbers are not the result."
             ]
             if days < 30
+            else []
+        ),
+        *(
+            [
+                "",
+                f"**{len(slept)} runs redone.** The laptop slept during them, so Spark's wall-clock timings included "
+                "the sleep. They were set aside (`data/bench/slept/`) and run again after the others, so those "
+                f"repetitions are out of their random order: {', '.join(slept)}.",
+            ]
+            if slept
             else []
         ),
         "",
