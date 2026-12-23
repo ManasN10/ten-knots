@@ -38,16 +38,37 @@ def summarize(data: Path) -> dict:
     }
 
 
+SEASON = ("2025-10-01", "2026-05-31")
+EXTENSION = ("2024-04-01", "2024-05-31")
+
+
 def season(data: Path) -> dict:
+    """Scale of what was loaded: the 2025-26 season, and the 2024 extension window, each counted on its own
+    (padding days loaded to finish crossings at a window's edge are counted separately)."""
     m = pd.DataFrame(load.read_manifest(data).values())
-    m = m[m.status == "ok"]
+    m = m[m.status == "ok"].assign(date=lambda d: d.date.astype(str))
+
+    def part(lo, hi):
+        x = m[(m.date >= lo) & (m.date <= hi)]
+        return x, {"days": int(len(x)), "positions_read": int(x.rows_total.astype(int).sum()),
+                   "positions_kept": int(x.rows_region.astype(int).sum()),
+                   "gb": round(x.bytes.astype(int).sum() / 1e9, 1)}  # fmt: skip
+
+    s, sd = part(*SEASON)
+    e, ed = part(*EXTENSION)
     return {
-        "season_days": int(len(m)),
-        "season_first": str(m.date.min()),
-        "season_last": str(m.date.max()),
-        "season_positions_read": int(m.rows_total.astype(int).sum()),
-        "season_positions_kept": int(m.rows_region.astype(int).sum()),
-        "season_gb_downloaded": round(m.bytes.astype(int).sum() / 1e9, 1),
+        "season_days": sd["days"],
+        "season_first": SEASON[0],
+        "season_last": SEASON[1],
+        "season_positions_read": sd["positions_read"],
+        "season_positions_kept": sd["positions_kept"],
+        "season_gb_downloaded": sd["gb"],
+        "extension_days": ed["days"],
+        "extension_positions_read": ed["positions_read"],
+        "padding_days": int(len(m) - len(s) - len(e)),
+        "all_days_loaded": int(len(m)),
+        "all_positions_read": int(m.rows_total.astype(int).sum()),
+        "all_gb_downloaded": round(m.bytes.astype(int).sum() / 1e9, 1),
     }
 
 
@@ -68,7 +89,11 @@ def engineering(s: dict, bench: pd.DataFrame, engines: pd.DataFrame, match: dict
         "",
         f"The whole season is loaded: {s['season_days']} daily files ({s['season_first']} to {s['season_last']}, "
         f"{fmt(s['season_gb_downloaded'], 1)} GB compressed), {fmt(s['season_positions_read'])} positions read and "
-        f"{fmt(s['season_positions_kept'])} kept for the East Coast.",
+        f"{fmt(s['season_positions_kept'])} kept for the East Coast. The 2024 extension adds "
+        f"{s['extension_days']} days ({fmt(s['extension_positions_read'])} positions), and "
+        f"{s['padding_days']} more days "
+        f"were loaded only to finish crossings at a window's edge: {fmt(s['all_positions_read'])} positions and "
+        f"{fmt(s['all_gb_downloaded'], 1)} GB in all.",
         "",
         f"**Two engines, one answer.** The same `sql/crossings.sql` run in Spark and in DuckDB on the first window "
         f"gives the same {fmt(fct['spark_rows'])} crossings, every column within {match['tolerance']:g} "
@@ -156,8 +181,8 @@ def season_lines(se: dict, sc: dict, gate: dict) -> tuple[str, list[str]]:
         "",
         "- **The two switches** are single events shared by every port: anything else that changed on November 1 or "
         "May 1 would look the same.",
-        f"- **The 5-knot rule** didn't change who was left out at the switch: {check['note'].lower()} "
-        f"(change {ci(check)} points).",
+        f"- **The 5-knot rule** didn't change who was left out at the switch. {check['note']}; adjusted for "
+        f"the same things as the estimate, the change is {ci(check)} percentage points.",
         *(
             [
                 f"- **Fake switches** in winter, when the rule never changes: {f['fakes']} of them ranged from "
@@ -179,6 +204,8 @@ def season_lines(se: dict, sc: dict, gate: dict) -> tuple[str, list[str]]:
         "![Speed spread, April against May](docs/img/season_speed_spread.png)",
         "",
         "## The first window (switch-on, November 2025)",
+        "",
+        "Published before the season amendment, and left as it was:",
         "",
     ]
     return answer, lines
@@ -228,10 +255,10 @@ def render(s: dict, e: dict, g1: dict, g2: dict, charts: dict, incidents: list[s
         "",
         "## The question and the answer",
         "",
-        *([season[0], "", "The first window, published before the season, said:", ""] if season else []),
+        *([season[0], ""] if season else []),
+        *(season[1] if season else []),
         answer,
         "",
-        *(season[1] if season else []),
         "## Three measured numbers",
         "",
         "| | |",

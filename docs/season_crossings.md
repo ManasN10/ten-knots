@@ -6,8 +6,8 @@ Counts only. Rule-on rows are saved in `data/silver_season/` and stay unread: DE
 
 | Port | Crossings | Cargo crossings | Ships |
 |---|---|---|---|
-| CHES | 8,233 | 4,907 | 2,307 |
-| DELB | 5,546 | 2,334 | 1,514 |
-| MORE | 1,246 | 209 | 668 |
-| NYNJ | 7,224 | 3,751 | 1,965 |
-| All | 22,249 | 11,201 | |
+| CHES | 8,237 | 4,911 | 2,307 |
+| DELB | 5,552 | 2,338 | 1,515 |
+| MORE | 1,245 | 207 | 668 |
+| NYNJ | 7,230 | 3,756 | 1,964 |
+| All | 22,264 | 11,212 | |

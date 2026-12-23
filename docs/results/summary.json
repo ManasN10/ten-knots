@@ -14,5 +14,11 @@
   "season_positions_read": 1993062790,
   "season_positions_kept": 269048248,
   "season_gb_downloaded": 57.6,
-  "written_utc": "2026-12-23T02:57:30+00:00"
+  "extension_days": 61,
+  "extension_positions_read": 534778674,
+  "padding_days": 28,
+  "all_days_loaded": 332,
+  "all_positions_read": 2764555412,
+  "all_gb_downloaded": 80.0,
+  "written_utc": "2026-12-23T05:46:24+00:00"
 }

@@ -1,0 +1,38 @@
+<!doctype html><html lang=en><meta charset=utf-8>
+<meta name=viewport content='width=device-width,initial-scale=1'>
+<title>Ten Knots: what the 10-knot rule costs cargo ships in time</title>
+<style>
+body{font:16px/1.55 system-ui,-apple-system,Segoe UI,sans-serif;color:#111827;max-width:46rem;margin:0 auto;
+padding:1.2rem}h1{font-size:1.6rem;line-height:1.25}h2{font-size:1.15rem;margin-top:2.2rem}
+img{width:100%;height:auto}table{border-collapse:collapse;width:100%;font-size:.9rem}td,th{padding:.3rem .4rem;
+border-bottom:1px solid #e5e7eb;text-align:left}td.n{text-align:right;font-variant-numeric:tabular-nums}
+.lead{font-size:1.15rem}.muted{color:#4b5563}a{color:#1d4ed8}
+</style>
+<h1>Ten Knots: what the seasonal 10-knot rule costs cargo ships in time at the Chesapeake entrance</h1>
+<p class=lead>With the rule on, cargo ships took <b>21.4 more minutes per 20 nautical miles</b> inside the zone than just outside it (95% interval 14.8 to 28.1), measured as the rule switched off on May 1, 2026.</p>
+<p class=muted>The switch-on in November 2025 gave 19.6 minutes (0.4 to 38.7), published earlier as a description only. A 2020 government study of 2017 data implies about 33.</p>
+<h2>Speed spread, with the rule on and off</h2>
+<p>Inside the zone, 8% of cargo miles were sailed above 10 knots in April and 58% in May.</p><img src=img/season_speed_spread.svg alt='Speed spread'>
+<h2>Speed by distance from the entrance</h2>
+<p>Average inside-band speed: 8.5 knots in April, 9.9 in May. The outside band, past the 20-mile zone edge, has the same weather and no rule.</p>
+<img src=img/season_speed_distance.svg alt='Speed by distance'>
+<h2>Every result</h2><img src=img/season_all_results.svg alt='All results'>
+<table><tr><th>Estimate</th><th>Extra minutes per 20 miles (95% interval)</th></tr><tr><td>April-May 2026, Chesapeake (main)</td><td class=n>21.4 (14.8 to 28.1)</td></tr><tr><td>Same, without the 5-knot rule</td><td class=n>24.8 (14.8 to 34.7)</td></tr><tr><td>Both windows pooled</td><td class=n>19.8 (13.5 to 26.0)</td></tr><tr><td>October-November 2025, new rules</td><td class=n>16.4 (2.9 to 29.8)</td></tr><tr><td>October-November 2025, as published</td><td class=n>19.6 (0.4 to 38.7)</td></tr><tr><td>April-May 2024</td><td class=n>7.5 (−6.6 to 21.6)</td></tr><tr><td>April-May 2024 and 2026</td><td class=n>19.4 (13.4 to 25.3)</td></tr><tr><td>New York, April-May</td><td class=n>13.2 (5.4 to 21.1)</td></tr><tr><td>Delaware Bay, April-May</td><td class=n>26.0 (15.3 to 36.7)</td></tr><tr><td>Morehead City, April-May</td><td class=n>not estimable</td></tr></table>
+<p class=muted>Container ships (inferred from where they dock; 24 of 30 confirmed by name, so exploratory) are in the full table on GitHub.</p>
+<h2>How it was tested</h2><ul>
+<li>The design, including when to call a result a description only, was committed to GitHub before any rule-on data was read, and the code refuses to read it otherwise. The season's rules were added in a second commit before April was opened.</li>
+<li>One rule, leaving out ships under 5 knots outside (waiting offshore), was chosen after the November result was seen. That is why the unseen April-May window carries the main result, and every result is shown without the rule too. The share of such ships did not change at the switch (0.4 (−2.7 to 3.5) percentage points).</li>
+<li>Fake switches: the same estimate at 38 fake switch dates in winter, when the rule never changes, ranged from −5.7 to 8.4; 0% were as large as the real one.</li>
+<li>A made-up season with a planted 30-minute effect runs through the whole pipeline on every change; the build fails unless the estimate recovers it.</li></ul>
+<img src=img/season_fake_switches.svg alt='Fake switches'>
+<h2>The storage benchmark</h2>
+<p>30 days of national positions stored three ways. Sorting by map cell made the corridor query for one day 2.5 times faster than unsorted files, but the one-ship query was slower than with sorting by ship: 3.42 s against 0.70 s. No layout wins every query.</p>
+<h2>What this can't tell you</h2><ul>
+<li>Proof that the rule alone did it. These are one switch-on and one switch-off, shared by every port. Anything else that changed on exactly those dates would look the same.</li>
+<li>Whether any ship followed the rule. This measures time, not compliance.</li>
+<li>Anything about whales: the rule's purpose is not measured here.</li>
+<li>Whether the rule is worth it. That is not this project's question.</li></ul>
+<h2>Links</h2><ul>
+<li><a href='https://github.com/ManasN10/ten-knots'>Code</a> and <a href='https://github.com/ManasN10/ten-knots/blob/main/DESIGN.md'>the design, with its amendment</a></li><li><a href=dbt/index.html>Warehouse docs (dbt)</a></li>
+<li><a href='https://github.com/ManasN10/ten-knots/blob/main/docs/results.md'>Results in plain words</a></li>
+<li>Data: <a href='https://hub.marinecadastre.gov/pages/vesseltraffic'>NOAA AIS</a>; rule: <a href='https://www.ecfr.gov/current/title-50/chapter-II/subchapter-C/part-224/section-224.105'>50 CFR 224.105</a></li></ul>

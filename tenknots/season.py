@@ -16,6 +16,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+import pandas as pd
+
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "data" / "silver_season"
 ZONES = "CHES,NYNJ,DELB,MORE"
@@ -40,6 +42,35 @@ def run(months: list[str], force: bool = False) -> None:
                "--zones", ZONES, "--include-rule-on", "--out", str(dest)]  # fmt: skip
         print(f"{m}: {' '.join(cmd[1:])}", flush=True)
         subprocess.run(cmd, check=True, cwd=ROOT)
+
+
+KEY = ["zone_id", "mmsi", "started_at"]
+
+
+def drop_cut_copies(x: pd.DataFrame) -> pd.DataFrame:
+    """A ship in the corridor across a month boundary is cut short at the edge of one month's data and appears
+    whole in the next month's run: same port, ship and start. Keep one copy: the one not at a data edge, else
+    the longest."""
+    x = x.assign(_ended=pd.to_datetime(x["ended_at"], utc=True))
+    x = x.sort_values(KEY + ["at_data_edge", "_ended"], ascending=[True, True, True, True, False])
+    return x.drop_duplicates(KEY, keep="first").drop(columns="_ended")
+
+
+def dedupe() -> int:
+    """Rewrite the month files so each crossing appears once across the season. Returns rows dropped."""
+    files = sorted(OUT.glob("*/fct_zone_crossing/zone_id=*/*.parquet"))
+    parts = []
+    for f in files:
+        x = pd.read_parquet(f)
+        parts.append(x.assign(zone_id=f.parent.name.split("=")[1], _file=str(f)))
+    allx = pd.concat(parts, ignore_index=True)
+    keep = drop_cut_copies(allx)
+    dropped = len(allx) - len(keep)
+    for f, g in allx.groupby("_file"):
+        k = keep[keep._file == f]
+        if len(k) < len(g):
+            k.drop(columns=["_file", "zone_id"]).to_parquet(f, index=False)
+    return dropped
 
 
 def report() -> None:
@@ -83,6 +114,7 @@ def main(argv=None) -> int:
         report()
     else:
         run(a.months.split(","), a.force)
+        print(f"dropped {dedupe()} cut copies of crossings that span a month boundary", flush=True)
     return 0
 
 

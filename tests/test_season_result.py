@@ -52,3 +52,19 @@ def test_a_window_counts_as_built_from_its_parquet_files(tmp_path, monkeypatch):
     part.mkdir(parents=True)
     (part / "part-0.parquet").write_bytes(b"")
     assert season_result.available("main") and not season_result.available("pooled")
+
+
+def test_month_boundary_keeps_the_whole_crossing_once():
+    from tenknots import season
+
+    t = "2025-10-30 22:55:00+00"
+    x = pd.DataFrame({
+        "zone_id": ["CHES", "CHES", "MORE", "MORE", "CHES"],
+        "mmsi": [1, 1, 2, 2, 3],
+        "started_at": [t, t, t, t, t],
+        "ended_at": ["2025-11-01 20:00:00+00", "2025-11-11 02:00:00+00", "2025-11-01 20:00:00+00",
+                     "2025-11-30 20:00:00+00", "2025-10-31 02:00:00+00"],
+        "at_data_edge": [True, False, True, True, False],
+    })  # fmt: skip
+    k = season.drop_cut_copies(x).sort_values(["zone_id", "mmsi"])
+    assert k.index.tolist() == [1, 4, 3]

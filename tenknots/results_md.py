@@ -31,6 +31,11 @@ def ci(r):
     return f"{fmt(r['effect'])} ({fmt(r['low'])} to {fmt(r['high'])})"
 
 
+def label(r) -> str:
+    rule = "5-knot rule" if r["five_knot_rule"] else "no 5-knot rule"
+    return f"{r['name'].replace('_', ' ')}, {SPEC.get(r['spec'], r['spec'])}, {r['zone']}, {r['group']}, {rule}"
+
+
 def overlap(a, b) -> bool:
     return a["low"] <= b["high"] and b["low"] <= a["high"]
 
@@ -42,6 +47,7 @@ def get(e, name, spec="main", zone="CHES", rule=True):
 
 def render() -> str:
     s = json.loads((ROOT / "data" / "gold" / "season_effects.json").read_text())
+    cont = json.loads((ROOT / "docs" / "containers.json").read_text())
     e = s["effects"]
     first = next(r for r in json.loads((ROOT / "docs" / "results" / "effects.json").read_text())["effects"]
                  if r["name"] == "main")  # fmt: skip
@@ -109,6 +115,23 @@ def render() -> str:
         f"{fmt(w['gap_on'])} on {w['days_on']} rule-on days against {fmt(w['gap_off'])} on {w['days_off']} rule-off "
         f"days: a difference of {fmt(w['difference'])}. This mixes winter weather and traffic with the rule, which "
         "is why the estimates compare days just before and after each switch instead.",
+        f"- **April-May 2024** keeps only {int(get(e, 'estimate', 'april_may_2024')['days'])} days: spring 2024 slow "
+        "zones at the Chesapeake removed April 1 to 10 and April 28 to May 13, so it says little alone "
+        f"({ci(get(e, 'estimate', 'april_may_2024'))}). Pooled with 2026 it gives "
+        f"{ci(get(e, 'estimate', 'april_may_both_years'))}.",
+        *(
+            [
+                f"- **A position jump** in New York's window (a crossing over 60 knots in one band, which dbt's range "
+                f"test catches) moves New York from {ci(get(e, 'other_port', zone='NYNJ'))} to "
+                f"{ci(get(e, 'other_port_no_position_jumps', zone='NYNJ'))} when left out."
+            ]
+            if get(e, "other_port_no_position_jumps", zone="NYNJ")
+            else []
+        ),  # fmt: skip
+        f"- **Container ships** (labelled from terminal stays; {cont['right_by_name']} of "
+        f"{cont['checked']} confirmed by name, so exploratory): "
+        f"{ci(get(e, 'container_ships'))} minutes, {ci(get(e, 'container_ships_knots'))} knots. The 2017 study "
+        "reported container ships slowing from 13.1 to 9.0 knots.",
         f"- **Share of miles under 10 knots** inside the zone, Chesapeake cargo, whole season: "
         f"{share.get('true', float('nan')):.0%} with the rule on and {share.get('false', float('nan')):.0%} with it "
         "off. NOAA reported 78% under 10 knots for the Chesapeake in 2018-2019.",
@@ -117,16 +140,10 @@ def render() -> str:
         "",
     ]
     weak = [r for r in e if r["effect"] is not None and r["low"] <= 0 <= r["high"] and r["unit"].startswith("minutes")]
-    weak_lines = [
-        f"- {r['name'].replace('_', ' ')}, {SPEC.get(r['spec'], r['spec'])}, {r['zone']}: {ci(r)}, an interval "
-        "that includes zero"
-        for r in weak
-    ]
+    weak_lines = [f"- {label(r)}: {ci(r)}, an interval that includes zero" for r in weak]
     lines += weak_lines or ["- No minutes estimate has an interval that includes zero."]
     nan = [r for r in e if r["effect"] is None]
-    lines += [
-        f"- {r['name'].replace('_', ' ')}, {SPEC.get(r['spec'], r['spec'])}, {r['zone']}: {r['note']}" for r in nan
-    ]
+    lines += [f"- {label(r)}: {r['note']}" for r in nan]
     lines.append("")
     return "\n".join(lines)
 

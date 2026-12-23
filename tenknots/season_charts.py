@@ -139,10 +139,10 @@ def all_results(first_window: dict) -> dict:
     ax.hlines(y, [r["low"] for _, r in rows], [r["high"] for _, r in rows], color=colors, lw=2)
     ax.scatter([r["effect"] for _, r in rows], y, color=colors, zorder=3, s=18)
     ax.set_yticks(y, [n for n, _ in rows])
-    ax.set_xlabel("extra minutes per 20 miles with the rule on   (dotted: 2017 study, about 33)")
+    ax.set_xlabel("extra minutes per 20 miles with the rule on\n(dotted line: 2017 study, about 33)")
     main = next(r for n, r in rows if n.endswith("(main)"))
-    ax.set_title(f"Every main estimate, with its interval. Main: {main['effect']:.0f} minutes ({main['low']:.0f} to "
-                 f"{main['high']:.0f})")  # fmt: skip
+    ax.set_title(f"Every main estimate, with its interval\nMain: {main['effect']:.0f} minutes "
+                 f"({main['low']:.0f} to {main['high']:.0f})", loc="left")  # fmt: skip
     save(fig, OUT, "season_all_results")
     return {
         "estimates_shown": len(rows),

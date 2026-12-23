@@ -6,6 +6,39 @@ any rule-on number was computed.
 
 ## The question and the answer
 
+At the Chesapeake Bay entrance, the seasonal 10-knot rule added about **21.4 minutes per 20 nautical miles** to cargo ships' trips (95% interval 14.8 to 28.1), measured as the rule switched off on May 1, 2026. A 2020 government study of 2017 data implies about 33.
+
+## The season result
+
+The plan was amended before April was opened ([DESIGN.md](DESIGN.md), commit `6bcb986`) to add the switch-off on May 1, 2026. One rule in it, leaving out ships under 5 knots outside the zone (waiting offshore), was chosen after the November result was seen, so the unseen April-May window carries the main result. That window could detect 15.4 minutes ([season gate](docs/season_gate.md)).
+
+| Estimate | Extra minutes per 20 nm (95% interval) |
+|---|---|
+| April-May 2026 (main) | 21.4 (14.8 to 28.1) |
+| April-May 2026, no 5-knot rule | 24.8 (14.8 to 34.7) |
+| Both 2025-26 windows pooled | 19.8 (13.5 to 26.0) |
+| October-November 2025, new rules | 16.4 (2.9 to 29.8) |
+| April-May 2024 (extension) | 7.5 (−6.6 to 21.6) |
+| April-May 2024 and 2026 pooled (extension) | 19.4 (13.4 to 25.3) |
+| New York, April-May 2026 | 13.2 (5.4 to 21.1) |
+| Delaware Bay, April-May 2026 | 26.0 (15.3 to 36.7) |
+| Morehead City, April-May 2026 | not estimable |
+
+- **The two switches** are single events shared by every port: anything else that changed on November 1 or May 1 would look the same.
+- **The 5-knot rule** didn't change who was left out at the switch. Share under 5 knots outside: 3.2% with the rule off, 3.1% with it on; adjusted for the same things as the estimate, the change is 0.4 (−2.7 to 3.5) percentage points.
+- **Fake switches** in winter, when the rule never changes: 38 of them ranged from −5.7 to 8.4; 0% were as large as the real one.
+- **Speeds:** 8% of inside-zone cargo miles were above 10 knots in April, 58% in May; the inside band averaged 8.5 and 9.9 knots.
+
+Every season estimate, in plain words: [docs/results.md](docs/results.md).
+
+![Season results](docs/img/season_all_results.png)
+
+![Speed spread, April against May](docs/img/season_speed_spread.png)
+
+## The first window (switch-on, November 2025)
+
+Published before the season amendment, and left as it was:
+
 After the rule switched on, cargo ships at the Chesapeake entrance took **19.6 more minutes per 20 nautical miles** inside the zone, relative to the water just outside it, than in October, after adjusting for direction, ship length, a seasonal slope and day of week (95% interval 0.4 to 38.7). This is a before-and-after description, not a causal estimate: days are so noisy that October alone would catch an effect only if it were about 41 minutes or more (80% of the time), so the plan committed in advance calls for description.
 
 ## Three measured numbers
@@ -70,7 +103,7 @@ Every secondary result named in `DESIGN.md`, whatever it shows:
 
 ## The engineering
 
-The whole season is loaded: 243 daily files (2025-10-01 to 2026-05-31, 57.6 GB compressed), 1,993,062,790 positions read and 269,048,248 kept for the East Coast.
+The whole season is loaded: 243 daily files (2025-10-01 to 2026-05-31, 57.6 GB compressed), 1,993,062,790 positions read and 269,048,248 kept for the East Coast. The 2024 extension adds 61 days (534,778,674 positions), and 28 more days were loaded only to finish crossings at a window's edge: 2,764,555,412 positions and 80.0 GB in all.
 
 **Two engines, one answer.** The same `sql/crossings.sql` run in Spark and in DuckDB on the first window gives the same 1,435 crossings, every column within 5e-07 (`docs/engine_match.md`). DuckDB took 16 seconds and Spark 339 on this laptop.
 
@@ -124,6 +157,6 @@ More in [docs/incidents.md](docs/incidents.md).
 
 ## Where each number comes from
 
-Positions and crossings: `docs/results/summary.json`. Estimates and before-and-after numbers: `docs/results/effects.json`. Chart numbers: `docs/results/charts.json`. Gates: `docs/gate1.json`, `docs/gate2.json`. Season files: the load manifest, copied into `summary.json`. Engines and storage: `docs/engine_match.json`, `docs/results/engines.csv`, `docs/results/benchmark_results.csv`. All are written by the code; `make readme` rebuilds this file from them.
+Season estimates: `docs/results/season_effects.json` (every estimate, both analyses: `docs/results/effects_all.csv`); season charts: `docs/results/season_charts.json`; season gate: `docs/season_gate.json`. Positions and crossings: `docs/results/summary.json`. Estimates and before-and-after numbers: `docs/results/effects.json`. Chart numbers: `docs/results/charts.json`. Gates: `docs/gate1.json`, `docs/gate2.json`. Season files: the load manifest, copied into `summary.json`. Engines and storage: `docs/engine_match.json`, `docs/results/engines.csv`, `docs/results/benchmark_results.csv`. All are written by the code; `make readme` rebuilds this file from them.
 
 Design committed before any rule-on result: `b7a48a6`.

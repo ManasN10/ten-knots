@@ -87,7 +87,8 @@ def render() -> str:
         "<img src=img/season_speed_distance.svg alt='Speed by distance'>",
         "<h2>Every result</h2><img src=img/season_all_results.svg alt='All results'>",
         f"<table><tr><th>Estimate</th><th>Extra minutes per 20 miles (95% interval)</th></tr>{table}</table>",
-        f"<p class=muted>Container ships (inferred from where they dock; {cont['right_by_name']} of 30 confirmed by "
+        f"<p class=muted>Container ships (inferred from where they dock; {cont['right_by_name']} of "
+        f"{cont['checked']} confirmed by "
         "name, so exploratory) are in the full table on GitHub.</p>",
         "<h2>How it was tested</h2><ul>",
         "<li>The design, including when to call a result a description only, was committed to GitHub before any "
@@ -105,12 +106,12 @@ def render() -> str:
         "<img src=img/season_fake_switches.svg alt='Fake switches'>",
         "<h2>The storage benchmark</h2>",
         "<p>30 days of national positions stored three ways. Sorting by map cell made the corridor query for one "
-        f"day {fmt(b['Q1', 'A'] / b['Q1', 'C'])} times faster than unsorted files, but the one-ship query got "
+        f"day {fmt(b['Q1', 'A'] / b['Q1', 'C'])} times faster than unsorted files, but the one-ship query was "
         f"slower than with sorting by ship: {fmt(b['Q3', 'C'], 2)} s against {fmt(b['Q3', 'B'], 2)} s. No layout "
         "wins every query.</p>",
         "<h2>What this can't tell you</h2><ul>",
-        "<li>Whether the rule caused it. These are one switch-on and one switch-off, shared by every port. "
-        "Anything else that changed on those dates would look the same.</li>",
+        "<li>Proof that the rule alone did it. These are one switch-on and one switch-off, shared by every port. "
+        "Anything else that changed on exactly those dates would look the same.</li>",
         "<li>Whether any ship followed the rule. This measures time, not compliance.</li>",
         "<li>Anything about whales: the rule's purpose is not measured here.</li>",
         "<li>Whether the rule is worth it. That is not this project's question.</li></ul>",

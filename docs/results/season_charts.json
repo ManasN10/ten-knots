@@ -1,0 +1,29 @@
+{
+  "speed_spread": {
+    "share_over_10_on": 0.07851707818024091,
+    "share_over_10_off": 0.5799095924276948
+  },
+  "speed_distance": {
+    "inside_knots_on": 8.516160050885949,
+    "inside_knots_off": 9.85040790124521
+  },
+  "day_by_day": {
+    "daily_gap_on": 20.117503960097444,
+    "daily_gap_off": -0.3843947406690832,
+    "days": 61
+  },
+  "all_results": {
+    "estimates_shown": 10,
+    "main_effect": 21.43963277785999,
+    "main_low": 14.759549980084396,
+    "main_high": 28.11971557563559
+  },
+  "fake_switches": {
+    "fakes": 38,
+    "effect_min": -5.710664303139777,
+    "effect_max": 8.385611208858498,
+    "effect_sd": 3.7532306642253586,
+    "share_left_out_zero": 0.07894736842105263,
+    "share_at_least_as_large_as_real": 0.0
+  }
+}

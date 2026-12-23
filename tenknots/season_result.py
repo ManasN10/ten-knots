@@ -75,6 +75,11 @@ def outside_slow(x: pd.DataFrame) -> pd.Series:
     return 1200 / x[f"out_{OUTCOME}"] < OUTSIDE_SLOW_KNOTS
 
 
+def position_jump(x: pd.DataFrame) -> pd.Series:
+    """Over 60 knots in either band: a jump in the reported positions, not a real speed (dbt's range test)."""
+    return (1200 / x[f"in_{OUTCOME}"] > 60) | (1200 / x[f"out_{OUTCOME}"] > 60)
+
+
 def keep(x: pd.DataFrame, slow_rule: bool = True) -> pd.DataFrame:
     m = ~inference.slow_crawl(x) & ~x["at_data_edge"]
     if slow_rule:
@@ -214,6 +219,12 @@ def main_results() -> list[dict]:
             out.append(row("other_port", "main", zone, "cargo", OUTCOME, MIN, est(x, "main", exclude=ex),
                            first.used(x, ex), slow_rule, f"{len([d for d in ex if d.month in (4, 5)])} "
                            "slow-zone days left out"))  # fmt: skip
+            jump = position_jump(x)
+            if slow_rule and jump.any():
+                out.append(row("other_port_no_position_jumps", "main", zone, "cargo", OUTCOME, MIN,
+                               est(x[~jump], "main", exclude=ex), first.used(x[~jump], ex), slow_rule,
+                               f"check, not in the design: {int(jump.sum())} crossing(s) over 60 knots in a band "
+                               "(a position jump) left out"))  # fmt: skip
     return out
 
 
@@ -297,7 +308,9 @@ def switch_check() -> list[dict]:
 
 
 def season_crossings(zone: str = "CHES") -> pd.DataFrame:
-    x = pd.read_parquet(sorted(SEASON_DIR.glob(f"*/fct_zone_crossing/zone_id={zone}")))
+    x = pd.concat(
+        [pd.read_parquet(f) for f in sorted(SEASON_DIR.glob(f"*/fct_zone_crossing/zone_id={zone}/*.parquet"))]
+    )
     return x[x.ship_group == "cargo"]
 
 
@@ -353,7 +366,7 @@ def descriptive() -> dict:
         "gap_off": float(off),
         "difference": float(on - off),
     }
-    h = pd.read_parquet(sorted(SEASON_DIR.glob("*/speed_histogram/zone_id=CHES")))
+    h = pd.concat([pd.read_parquet(f) for f in sorted(SEASON_DIR.glob("*/speed_histogram/zone_id=CHES/*.parquet"))])
     h = h[(h.ship_group == "cargo") & (h.band == "inside")]
     share = h.assign(fast=h.speed_bin >= 10).groupby(["rule_on", "fast"]).miles.sum().unstack()
     out["inside_share_miles_under_10_knots"] = {str(k).lower(): float(r[False] / r.sum()) for k, r in share.iterrows()}
